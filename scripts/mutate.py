@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "mutation_work"
-COPY = ("src", "tests", "results", "docs", "README.md", "pyproject.toml")
+COPY = ("src", "tests", "scripts", "results", "docs", "README.md", "pyproject.toml")
 
 # (id, file, old, new, description)
 MUTANTS: list[tuple[str, str, str, str, str]] = [
