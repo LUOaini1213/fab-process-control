@@ -290,8 +290,9 @@ def block_fmea(r: dict) -> str:
 
 
 def block_headline(results: Path) -> str | None:
-    """First-screen findings for the README. Every number, and every verdict word
-    ("at chance", "survives", "beats"), is derived here from results/*.json."""
+    """First-screen findings for the README. Every number, and the verdicts that depend on
+    them ("at chance", "survives", "beats"), are derived here from results/*.json. The
+    data-record-fault diagnosis is fixed text: it is the conclusion of docs/8D_example.md."""
     fdc = _load("fdc_results.json", results)
     rol = _load("fdc_rolling.json", results)
     exc = _load("excursion.json", results)
@@ -311,6 +312,7 @@ def block_headline(results: Path) -> str | None:
     gb_bonf = "survives" if gb_p * n_m < alpha else "does not survive"
     names = [m["method"] for m in rol["folds"][0]["methods"]]
     pl = rol["pooled"][names.index("Gradient boosting (HistGB, chosen on cal)")]
+    refit = rol["pooled"][names.index("Gradient boosting (refit on fit + cal)")]
     gb_sig = pl["roc_auc"]["p"] < alpha and pl["pr_auc"]["p"] < alpha
     gb_verdict = ("A tuned tree ensemble has a small, real ranking skill." if gb_sig
                   else "A tuned tree ensemble does not show a significant ranking skill.")
@@ -329,7 +331,8 @@ def block_headline(results: Path) -> str | None:
         f"- **{gb_verdict}** HistGB fold-mean ROC-AUC "
         f"{f(pl['roc_auc']['mean_over_folds'])} (p = {_p(pl['roc_auc']['p'])}) and PR-AUC "
         f"{f(pl['pr_auc']['mean_over_folds'])} (p = {_p(pl['pr_auc']['p'])}) over {len(rol['folds'])} "
-        f"rolling-origin folds; on the single split its ROC-AUC {f(gb['roc_auc']['point'])} (p = {_p(gb_p)}) "
+        f"rolling-origin folds; refitted on fit + cal its ROC-AUC is {f(refit['roc_auc']['mean_over_folds'])} "
+        f"(p = {_p(refit['roc_auc']['p'])}); on the single split its ROC-AUC {f(gb['roc_auc']['point'])} (p = {_p(gb_p)}) "
         f"{gb_bonf} Bonferroni over {n_m} methods.\n"
         f"- **The densest PCA alarm cluster is a data-record fault, not a process excursion** (8D): "
         f"{exc['n_alarms_in_window']} alarms in {exc['window_size']} rows vs "

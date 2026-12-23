@@ -8,7 +8,7 @@ A personal portfolio project that works through the core toolkit of a semiconduc
 
 <!-- BEGIN:headline -->
 - **Unsupervised FDC does not predict fails.** All 9 PCA T²/SPE scores rank the 28 test-period fails at chance (smallest permutation p = 0.1084).
-- **A tuned tree ensemble has a small, real ranking skill.** HistGB fold-mean ROC-AUC 0.641 (p = 0.0045) and PR-AUC 0.144 (p = 0.0025) over 3 rolling-origin folds; on the single split its ROC-AUC 0.645 (p = 0.0060) does not survive Bonferroni over 13 methods.
+- **A tuned tree ensemble has a small, real ranking skill.** HistGB fold-mean ROC-AUC 0.641 (p = 0.0045) and PR-AUC 0.144 (p = 0.0025) over 3 rolling-origin folds; refitted on fit + cal its ROC-AUC is 0.555 (p = 0.1334); on the single split its ROC-AUC 0.645 (p = 0.0060) does not survive Bonferroni over 13 methods.
 - **The densest PCA alarm cluster is a data-record fault, not a process excursion** (8D): 7 alarms in 20 rows vs 0.99 expected (scan-statistic p = 0.0020); alarmed test rows failed at 0.0% (27 rows) vs 5.4% for the rest.
 - **Run-to-run control (simulation):** tuned d-EWMA beats tuned EWMA on mean RMSE (6.40 vs 6.71 nm) and has the lower RMSE in 100% of 200 evaluation replications.
 - **CUSUM check (simulation):** 5 of 6 NIST ARL entries reproduced within 3 SE; exception: h = 5 at a 0.5-sigma shift: 37.6 vs NIST 30.0.
