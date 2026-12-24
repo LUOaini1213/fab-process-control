@@ -201,6 +201,12 @@ def test_every_probe_has_bias_interval_and_verdict():
     assert got[2062]["stop_because_noise_grew"] and not got[2062]["stop_because_bias_moved"]
 
 
+def test_intervals_make_room_for_five_probes():
+    d = gauge.differences(MEAN)[P(2362)].mean(axis=1)
+    half = 4.604095 * d.std(ddof=1) / np.sqrt(5)          # t(1 - 0.05/5/2, 4), not t(0.975, 4)
+    assert gauge.judge(MEAN, SD)["half"][P(2362)] == pytest.approx(half, rel=1e-6)
+
+
 def test_sign_rule_needs_all_differences_on_one_side():
     d = np.ones((2, 5, 2))
     d[1, 3, 1] = -0.001

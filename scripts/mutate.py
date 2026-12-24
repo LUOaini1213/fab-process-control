@@ -204,28 +204,34 @@ def fresh_copy(work: Path) -> None:
             shutil.copy2(src, work / name)
 
 
-def test_order(work: Path, mutated: str = "") -> list[str]:
+def test_order(work: Path) -> list[str]:
     """Fast unit tests first, then data-dependent and golden (byte-comparison) tests,
     so the 'first failing test' column shows the most specific test that caught a bug."""
     last = ["tests/test_secom_data.py", "tests/test_golden.py"]
     first = sorted(p.relative_to(work).as_posix() for p in (work / "tests").glob("test_*.py"))
-    order = [t for t in first if t not in last] + last
-    own = f"tests/test_{Path(mutated).stem}.py"   # tests of the mutated module go first: same verdict, less waiting
-    return ([own] if own in order else []) + [t for t in order if t != own]
+    return [t for t in first if t not in last] + last
 
 
 def run_tests(work: Path, timeout: int, mutated: str = "") -> tuple[int, str, float]:
+    """Run the suite with -x. The mutated module's own test file, if there is one, runs first in a
+    separate pytest call; the rest is started only when that file does not catch the bug."""
     env = dict(os.environ)
     env["PYTHONPATH"] = str(work / "src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    order = test_order(work)
+    own = f"tests/test_{Path(mutated).stem}.py"
+    steps = [[own], [t for t in order if t != own]] if own in order else [order]
     t0 = time.time()
-    try:
-        p = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *test_order(work, mutated)],
-                           cwd=work, env=env, capture_output=True, text=True, timeout=timeout)
-        out = p.stdout + p.stderr
-        rc = p.returncode
-    except subprocess.TimeoutExpired:
-        out, rc = "TIMEOUT", -1
+    rc, out = 0, ""
+    for tests in steps:
+        try:
+            p = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests],
+                               cwd=work, env=env, capture_output=True, text=True, timeout=timeout)
+            rc, out = p.returncode, p.stdout + p.stderr
+        except subprocess.TimeoutExpired:
+            rc, out = -1, "TIMEOUT"
+        if rc != 0:
+            break
     return rc, out, time.time() - t0
 
 

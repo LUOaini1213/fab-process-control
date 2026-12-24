@@ -1,0 +1,196 @@
+{
+  "suite": "without SECOM data (data tests skipped)",
+  "killed": 21,
+  "mutants": 21,
+  "results": [
+    {
+      "id": "M78",
+      "file": "src/fabpc/gauge.py",
+      "description": "SDs averaged instead of pooled",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_repeatability_matches_the_handbook_where_it_agrees_with_its_own_table"
+    },
+    {
+      "id": "M79",
+      "file": "src/fabpc/gauge.py",
+      "description": "level-2 SD with K instead of K - 1",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_repeatability_matches_the_handbook_where_it_agrees_with_its_own_table"
+    },
+    {
+      "id": "M80",
+      "file": "src/fabpc/gauge.py",
+      "description": "repeatability not removed from the day component",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_three_components_add_up_to_the_total_variance[0]"
+    },
+    {
+      "id": "M81",
+      "file": "src/fabpc/gauge.py",
+      "description": "wrong divisor in the run component",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_level2_and_level3_tables"
+    },
+    {
+      "id": "M82",
+      "file": "src/fabpc/gauge.py",
+      "description": "negative component counted as positive",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_negative_component_counts_as_zero_and_shares_sum_to_one"
+    },
+    {
+      "id": "M83",
+      "file": "src/fabpc/gauge.py",
+      "description": "averaging divides the variance by sqrt(n)",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_negative_component_counts_as_zero_and_shares_sum_to_one"
+    },
+    {
+      "id": "M84",
+      "file": "src/fabpc/gauge.py",
+      "description": "sum of squares for occasions not weighted",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_sums_of_squares_add_up_on_rebuilt_readings[0]"
+    },
+    {
+      "id": "M85",
+      "file": "src/fabpc/gauge.py",
+      "description": "difference from the probe's own average",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_all_fifty_published_probe_differences"
+    },
+    {
+      "id": "M86",
+      "file": "src/fabpc/gauge.py",
+      "description": "one-sided t in a two-sided interval",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_t_interval_by_hand"
+    },
+    {
+      "id": "M87",
+      "file": "src/fabpc/gauge.py",
+      "description": "no allowance for five probes",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_intervals_make_room_for_five_probes"
+    },
+    {
+      "id": "M88",
+      "file": "src/fabpc/gauge.py",
+      "description": "stop line for a moved bias halved",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_change_between_d_and_2d_does_not_stop_a_probe"
+    },
+    {
+      "id": "M89",
+      "file": "src/fabpc/gauge.py",
+      "description": "noisier probe is not stopped",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_rule_on_made_up_probes"
+    },
+    {
+      "id": "M90",
+      "file": "src/fabpc/gauge.py",
+      "description": "correct takes precedence over stop",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_rule_on_made_up_probes"
+    },
+    {
+      "id": "M91",
+      "file": "src/fabpc/gauge.py",
+      "description": "variance ratio upside down",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_rule_on_made_up_probes"
+    },
+    {
+      "id": "M92",
+      "file": "src/fabpc/gauge.py",
+      "description": "tiny bias gets corrected",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_rule_on_made_up_probes"
+    },
+    {
+      "id": "M93",
+      "file": "src/fabpc/gauge.py",
+      "description": "line D from a single reading",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_change_between_d_and_2d_does_not_stop_a_probe"
+    },
+    {
+      "id": "M94",
+      "file": "src/fabpc/gauge.py",
+      "description": "correction applied with the wrong sign",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_carry_forward_uses_run_1_to_correct_run_2"
+    },
+    {
+      "id": "M95",
+      "file": "src/fabpc/gauge.py",
+      "description": "lot corrected in the wrong direction",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_disposition_paths"
+    },
+    {
+      "id": "M96",
+      "file": "src/fabpc/gauge.py",
+      "description": "bias of a stopped probe left out of the distance",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_disposition_paths"
+    },
+    {
+      "id": "M97",
+      "file": "src/fabpc/gauge.py",
+      "description": "changed data file accepted",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_changed_data_file_is_refused"
+    },
+    {
+      "id": "M98",
+      "file": "src/fabpc/report.py",
+      "description": "form tells the user to add the bias",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_lots_are_labelled_simulated_and_match_the_form"
+    }
+  ]
+}

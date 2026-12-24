@@ -23,27 +23,23 @@
 Distance rule: 2 x SD of a recorded value; for a stopped probe plus the largest bias seen. For probe 2362 the SD includes the uncertainty of the correction (0.0051). Line D = 0.020.
 <!-- END:gauge_form -->
 
-**2. Do now.** Metrology engineer: tag the stopped probe "do not use" and lock it in the recipe. Enter the
-correction for the other probe with today's date. List every lot measured since the last check that
-passed; if no check passed, go back to the probe's first use.
+**2. Do now (metrology engineer).** Tag the stopped probe "do not use" and lock it in the recipe. Enter the correction
+with today's date. List every lot measured since the last check that passed, or since first use if none passed.
 
-**3. Release.** A lot leaves hold only with the signature shown here; the person who measured it does not release it.
+**3. Release.** The person who measured a lot does not release it.
 
 | Case | Released by |
 |---|---|
-| Corrected value recorded, clear of the limits | metrology engineer |
-| Re-measured on a probe with verdict "use", inside the limits | process engineer |
-| Stopped probe, recorded value clear of the limits, not re-measured | quality engineer, reason written down |
+| Corrected value, clear of the limits | metrology engineer |
+| Re-measured on a "use" probe, inside the limits | process engineer |
+| Stopped probe, clear of the limits, not re-measured | quality engineer, reason written down |
 | Re-measured outside the limits | nobody: normal non-conforming lot route |
 
-**4. Close this form when all are true.**
+**4. Close when all are true.**
 
-- [ ] Every affected lot has an action, a result and a name.
-- [ ] Corrected values replaced the old ones in the record, and both are kept.
-- [ ] Stopped probe: cause found (tip wear, force, contact) and fixed, or probe retired.
-- [ ] Stopped probe, if kept: same 5 check wafers, 6 occasions, 6 readings, in two sessions; the SD of one reading is
-      under the limit in section 1 both times and the rule in `docs/gauge_design.md` no longer says stop.
+- [ ] Every affected lot has an action, a result and a name; old and corrected values are both kept.
+- [ ] Stopped probe: cause found and fixed, or probe retired.
+- [ ] Stopped probe, if kept: 5 check wafers, 6 occasions, 6 readings, two sessions; SD of one reading under the limit in section 1 both times.
 - [ ] Corrected probe: one new session shows a remaining bias smaller than line D.
-- [ ] Next check date set.
 
-Opened by / date: ____________  Released by / date: ____________  Closed by / date: ____________
+Opened / released / closed by, with dates: ______________________________________________

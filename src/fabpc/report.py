@@ -420,7 +420,7 @@ def block_headline(results: Path) -> str | None:
     return (
         f"- **Gauge study (NIST wafers and probes):** of {len(gau['probes'])} probes, {len(by['use'])} can be used, "
         f"{len(by['correct'])} needs a correction (probe {fix['probe']}, bias {_sgn(fix['bias'])} ohm.cm) and {len(by['stop'])} should be stopped "
-        f"(probe {halt['probe']}, reading variance up {f(halt['noise_variance_ratio'], 1)} times in a month). "
+        f"(probe {halt['probe']}, reading variance {f(halt['noise_variance_ratio'], 1)} times as large a month later). "
         f"Repeating the reading makes up {pct(fix['share_one_reading']['repeat'], 0)} of the variance of one reading on probe {fix['probe']}.\n"
         f"- **{pca_verdict}** All {len(pca)} PCA T²/SPE scores rank the "
         f"{fdc['test']['fails']} test-period fails {pca_rank} (smallest permutation p = {_p(min_p)}).\n"
