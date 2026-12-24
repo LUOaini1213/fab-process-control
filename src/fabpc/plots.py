@@ -195,3 +195,56 @@ def missing_profile(miss_frac: np.ndarray, path: Path) -> Path:
     ax.set_title("SECOM: missing-value profile per sensor")
     fig.tight_layout()
     return _save(fig, path)
+
+
+def gauge_components(probes: list[dict], path: Path) -> Path:
+    """Stacked shares of repeat / day / run variance, for one reading and for the average of 6."""
+    parts = (("repeat", C1, "repeating the reading"), ("day", C2, "day to day"), ("run", C3, "run to run (a month apart)"))
+    y = np.arange(len(probes))[::-1]
+    fig, ax = plt.subplots(1, 2, figsize=(9.0, 3.2), sharey=True)
+    for a, key, title in ((ax[0], "share_one_reading", "One reading"), (ax[1], "share_average_of_6", "Average of 6 readings (what is recorded)")):
+        left = np.zeros(len(probes))
+        for part, color, label in parts:
+            v = 100.0 * np.array([p[key][part] for p in probes])
+            a.barh(y, v, left=left, color=color, height=0.55, edgecolor=SURFACE, linewidth=1.5, label=label)
+            for yi, x0, w in zip(y, left, v):
+                if w >= 7.0:
+                    a.text(x0 + w / 2, yi, f"{w:.0f}%", ha="center", va="center", fontsize=8,
+                           color="white" if color == C1 else INK)
+            left += v
+        a.set_xlim(0, 100)
+        a.set_xlabel("share of variance (%)")
+        a.set_title(title)
+        a.grid(axis="y", visible=False)
+        a.set_axisbelow(True)
+    ax[0].set_yticks(y)
+    ax[0].set_yticklabels([f"probe {p['probe']}" for p in probes])
+    h, lab = ax[0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="lower center", ncol=3, fontsize=8, bbox_to_anchor=(0.5, -0.06))
+    fig.tight_layout()
+    return _save(fig, path)
+
+
+def gauge_probe_bias(probes: list[dict], line: float, path: Path) -> Path:
+    """Bias of each probe against the five-probe average, by run and over both runs."""
+    y = np.arange(len(probes))[::-1].astype(float)
+    b = np.array([p["bias"] for p in probes])
+    lo, hi = np.array([p["bias_ci"] for p in probes]).T
+    by_run = np.array([p["bias_by_run"] for p in probes])
+    fig, ax = plt.subplots(figsize=(8.0, 3.6))
+    ax.axvspan(-line, line, color=GRID, lw=0, label="within line D (too small to matter)")
+    ax.axvline(0.0, color=INK2, lw=0.8)
+    ax.errorbar(b, y, xerr=[b - lo, hi - b], fmt="o", color=C1, ms=7, capsize=3, lw=1.6, label="both runs, 99% interval")
+    ax.plot(by_run[:, 0], y + 0.24, "<", color=INK2, mfc=SURFACE, ms=6, label="run 1")
+    ax.plot(by_run[:, 1], y - 0.24, ">", color=INK2, ms=6, label="run 2")
+    for yi, p in zip(y, probes):
+        ax.text(1.02, yi, p["verdict"].upper(), transform=ax.get_yaxis_transform(), va="center", fontsize=9, color=INK)
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"probe {p['probe']}" for p in probes])
+    ax.set_ylim(-0.6, len(probes) - 0.4)
+    ax.set_xlabel("probe minus five-probe average (ohm.cm)")
+    ax.set_title("Probe 2362 reads low in both runs; probe 2062 changed side")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=4, fontsize=8)
+    fig.tight_layout()
+    return _save(fig, path)

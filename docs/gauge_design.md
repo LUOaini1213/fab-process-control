@@ -98,3 +98,18 @@ and the simulation had not been computed.
 No operator or temperature model, no comparison with a tolerance (the wafers have
 none), and no claim about uncertainty against a national standard. The
 out-of-tolerance form uses simulated lots.
+
+## What changed after the first run (2026-12-24)
+
+The text above is unchanged since it was committed. Afterwards:
+
+* **One published table is not reproduced.** The handbook page 2.6.1.2 prints a pooled `s1` of 0.0710
+  (0.0658 and 0.0758 by run) for probe 2362. Its own table gives 0.0729 (0.0675 and 0.0779). A later page
+  of the same handbook, 2.6.3.2, uses 0.0729 with 300 degrees of freedom. The per-wafer example on page 2.4.4.1
+  (0.07871) and all level-2, level-3 and bias tables are reproduced. By the criterion above this is
+  a failed check; the cause is in the source, and the results keep 0.0729.
+* **The planned shared-error simulation was too harsh**, because every wafer read higher in run 2 on all probes
+  together. That common part cancels in probe differences. A third error model without it was added; the two planned ones are still reported.
+* **Added cases**: a probe whose reading variance grows, because one of the verdicts rests on that test.
+* **Added checks**: other line fractions, and the biases with the stopped probe left out of the average.
+* The verdict rule, line D and all thresholds were not changed.

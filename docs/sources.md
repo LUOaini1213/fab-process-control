@@ -2,7 +2,7 @@
 
 Every external constant, rule, formula or model form used in the code is listed
 here with the place it was checked. All URLs were retrieved and read on
-**2026-10-02**. Where a statement could only be checked through a secondary source,
+**2026-10-02**, except the gauge-study sources (2026-12-24). Where a statement could only be checked through a secondary source,
 that is said explicitly.
 
 ## Data
@@ -24,6 +24,19 @@ that is said explicitly.
 | N7 | `spc.capability` | `Cp = (USL - LSL)/(6 s)`, `Cpk = min[(USL - xbar)/(3 s), (xbar - LSL)/(3 s)]`; Cp = 1.33 corresponds to a spec width of 8 sigma | <https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm> |
 | N8 | background only | Hotelling T^2 definition. NIST says the F result for testing a known mean "does not apply directly to multivariate Shewhart-type charts (for which there is no mu_0)", and that each Phase gets its own limit form. This repo alarms on empirical limits from calibration-period passes and reports the Phase II F limit (N9) next to them | <https://www.itl.nist.gov/div898/handbook/pmc/section5/pmc543.htm> |
 | N9 | `mspc.t2_limit_phase2` | T^2 chart for individual observations, Phase II: UCL = p (m + 1)(m - 1) / (m^2 - m p) F_alpha(p, m - p), m historical observations, p characteristics. Applied here to the A retained PC scores (p = A) with m = number of reference rows; the same expression, `(n^2 - 1) A / (n (n - A)) F`, is in SCOUTer's `pcamb_classic` (M3) | <https://www.itl.nist.gov/div898/handbook/pmc/section5/pmc5434.htm> |
+
+## Gauge study (NIST/SEMATECH e-Handbook, retrieved and read on 2026-12-24)
+
+| # | Used in | What was checked | URL |
+|---|---|---|---|
+| G1 | `data/nist_resistivity.csv`, `scripts/fetch_nist_gauge.py` | 300 rows; the file `MPC61.DAT` and the table printed on page 2.6.1.1.1 hold the same numbers; single readings are not published | <https://www.itl.nist.gov/div898/handbook/datasets/MPC61.DAT>, <https://www.itl.nist.gov/div898/handbook/mpc/section6/mpc6111.htm> |
+| G2 | `gauge.levels`, `gauge.components` | Level-1/2/3 SDs of a 3-level nested design, `s_days^2 = s2^2 - s1^2/J`, `s_runs^2 = s3^2 - s2^2/K`, total `s3^2 + (K-1)/K s2^2 + (J-1)/J s1^2`; worked example for wafer 140 (0.07871, 0.02742); a negative component "is interpreted as" zero | <https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc44.htm>, <https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc441.htm>, <https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc442.htm> |
+| G3 | `gauge.HANDBOOK`, `tests/test_gauge.py` | Published results for probe 2362: level-2 and level-3 tables, 50 probe differences (all reproduced), and pooled level-1 SD 0.0658 / 0.0758 / 0.0710 (**not** reproduced: the table on G1 gives 0.0675 / 0.0779 / 0.0729) | <https://www.itl.nist.gov/div898/handbook/mpc/section6/mpc612.htm> |
+| G4 | `gauge.HANDBOOK` | The later uncertainty case study uses `s1` = 0.0729 with 300 degrees of freedom for the same probe, mean bias -0.0272 / -0.0513 / -0.0393, `s_runs` = 0.0130 and a standard uncertainty of 0.0388 | <https://www.itl.nist.gov/div898/handbook/mpc/section6/mpc632.htm> |
+| G5 | `gauge.differences`, `gauge.sign_rule` | Differences from the average over gauges, separately per run; "consistently above or below" as the sign of bias | <https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc454.htm> |
+| G6 | verdict rule | Table of strategies: a consistent bias is corrected; an inconsistent one (sign change, varying magnitude) gets no correction; no significant bias, no correction. "Stop" for an inconsistent probe is this repo's choice, the handbook widens the uncertainty instead | <https://www.itl.nist.gov/div898/handbook/mpc/section5/mpc533.htm> |
+| G7 | `docs/gauge_oot_form.md` | ISO 9001:2015 clause 7.1.5.2 asks for a look back at earlier results when measuring equipment is found unfit. The standard itself was **not retrieved**; read in a secondary source | <https://preteshbiswas.com/2023/08/30/iso-90012015-clause-7-1-5-2-measurement-traceability/> |
+| G8 | licence of G1 | NIST data and works by its employees may be reused and modified with acknowledgement and a statement of changes; provided "as is" | <https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications> |
 
 ## Multivariate monitoring
 
@@ -80,4 +93,5 @@ Mann-Whitney form of ROC-AUC (checked against `sklearn.metrics.roc_auc_score`).
 
 * Spec limits for SECOM sensors (Phase-I mean +/- 4 Phase-I sigma) - SECOM has no spec limits.
 * Fractions for the time split (50 / 15 / 35 %) and for the three rolling-origin folds, the hyperparameter grids (logistic-regression C, gradient-boosting learning rate / leaves / iterations, EWMA and d-EWMA weights), the 5 % false-alarm target, the 99 % empirical control limit, the 20 % missing / 95 % near-constant sensor filters, the EWMA lambda = 0.2 and CUSUM h = 5 choices within the NIST ranges.
+* Gauge study: line D as one third of the SD of a recorded value, the variance factor of 2, the 5 % level shared by five probes, the 2 x SD distance to a limit, the simulated lots and their specification of 95 to 105 ohm.cm, and who may release a lot.
 * All simulator parameters (`fabpc/simulator.py`), the toy DOE response surface and the FMEA ratings.
