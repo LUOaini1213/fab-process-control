@@ -232,18 +232,19 @@ def gauge_probe_bias(probes: list[dict], line: float, path: Path) -> Path:
     lo, hi = np.array([p["bias_ci"] for p in probes]).T
     by_run = np.array([p["bias_by_run"] for p in probes])
     fig, ax = plt.subplots(figsize=(8.0, 3.6))
-    ax.axvspan(-line, line, color=GRID, lw=0, label="within line D (too small to matter)")
+    ax.axvspan(-line, line, color=GRID, lw=0, label="within line D (too small to act on)")
     ax.axvline(0.0, color=INK2, lw=0.8)
     ax.errorbar(b, y, xerr=[b - lo, hi - b], fmt="o", color=C1, ms=7, capsize=3, lw=1.6, label="both runs, 99% interval")
     ax.plot(by_run[:, 0], y + 0.24, "<", color=INK2, mfc=SURFACE, ms=6, label="run 1")
     ax.plot(by_run[:, 1], y - 0.24, ">", color=INK2, ms=6, label="run 2")
     for yi, p in zip(y, probes):
-        ax.text(1.02, yi, p["verdict"].upper(), transform=ax.get_yaxis_transform(), va="center", fontsize=9, color=INK)
+        why = " (noise)" if p["stop_because_noise_grew"] else ""
+        ax.text(1.02, yi, p["verdict"].upper() + why, transform=ax.get_yaxis_transform(), va="center", fontsize=9, color=INK)
     ax.set_yticks(y)
     ax.set_yticklabels([f"probe {p['probe']}" for p in probes])
     ax.set_ylim(-0.6, len(probes) - 0.4)
     ax.set_xlabel("probe minus five-probe average (ohm.cm)")
-    ax.set_title("Probe 2362 reads low in both runs; probe 2062 changed side")
+    ax.set_title("Probe 2362 reads low in both runs; probe 2062 is stopped for its noise, not its bias")
     ax.grid(axis="y", visible=False)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=4, fontsize=8)
     fig.tight_layout()

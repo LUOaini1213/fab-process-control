@@ -185,10 +185,22 @@ def test_change_between_d_and_2d_does_not_stop_a_probe():
     assert j["verdict"][4] != "stop"
 
 
+def test_opposite_signs_in_the_two_runs_are_not_corrected():
+    # steady mean bias, but run 1 reads high and run 2 low, with changes too scattered to be significant
+    m, s = made_up(offsets=(0, 0, 0, 0, -.05), scatter=0.001)
+    change = -0.14 + np.array([.11, -.11, .11, -.11, 0.0])
+    m[4, :, 0] -= change[:, None] / 2
+    m[4, :, 1] += change[:, None] / 2
+    j = gauge.judge(m, s)
+    assert j["by_run"][4, 0] > 0 > j["by_run"][4, 1] and abs(j["bias"][4]) > max(j["half"][4], j["line"])
+    assert not j["moved"][4] and j["verdict"][4] == "use"
+
+
 def test_line_d_by_hand():
     # no day or run scatter at all: line = one third of s1 / sqrt(6)
     m, s = np.full((5, 5, 2, 6), 100.0), np.full((5, 5, 2, 6), 0.12)
     assert gauge.line_d(m, s) == pytest.approx(0.12 / np.sqrt(6) / 3)
+    assert gauge.line_d(MEAN, SD) == pytest.approx(0.02013435, abs=1e-8)     # recomputed outside this package
     fleet = RESULT["rule"]["pooled_component_var"]
     assert RESULT["rule"]["line_D"] == pytest.approx(np.sqrt(fleet["repeat"] / 6 + fleet["day"] + fleet["run"]) / 3)
 
@@ -198,6 +210,7 @@ def test_every_probe_has_bias_interval_and_verdict():
     assert {k: v["verdict"] for k, v in got.items()} == {1: "use", 281: "use", 283: "use", 2062: "stop", 2362: "correct"}
     for p in got.values():
         assert p["bias_ci"][0] < p["bias"] < p["bias_ci"][1]
+    assert got[2362]["sd_correction"] == pytest.approx(0.0162 / np.sqrt(10), abs=2e-5)     # page 2.6.3.2
     assert got[2062]["stop_because_noise_grew"] and not got[2062]["stop_because_bias_moved"]
 
 
@@ -278,11 +291,23 @@ def test_sentences_written_by_hand_in_the_readme_hold():
     """The bullets under the gauge tables are prose; these are the facts they rest on."""
     cf = {c["probe"]: c["rms_after_run1_correction"] / c["rms_uncorrected"] for c in RESULT["carry_forward"]}
     assert 0.45 < cf[2362] < 0.55 and cf[2062] > 1.2
+    left = {c["probe"]: c["run2_bias_after_run1_correction"] for c in RESULT["carry_forward"]}
+    assert round(left[2362], 3) == -0.024 and RESULT["rule"]["line_D"] < abs(left[2362]) < 1.25 * RESULT["rule"]["line_D"]
     pr = {p["probe"]: p for p in RESULT["probes"]}
+    assert [k for k, p in pr.items() if p["sign_rule"] != p["verdict"]] == [2062]
     assert pr[2062]["sign_rule_run1_only"] == "correct" and pr[2062]["sign_rule"] == "use"
     assert pr[2062]["bias_by_run"][0] < 0 < pr[2062]["bias_by_run"][1]
     assert max(pr[k]["noise_variance_ratio"] for k in (1, 281, 283, 2362)) < 1.4
     assert all(p["share_one_reading"]["repeat"] > 0.8 > p["share_average_of_6"]["repeat"] for p in pr.values())
+    one = [round(100 * p["share_one_reading"]["repeat"]) for p in pr.values()]
+    assert (min(one), max(one)) == (82, 94)
+    rest = {x["probe"]: x for x in RESULT["sensitivity"]["without_stopped_probes"]}
+    assert round(rest[2362]["bias"], 3) == -0.038 and all(rest[k]["verdict"] == pr[k]["verdict"] for k in rest) and len(rest) == 4
+    for x in RESULT["simulation"]["cases"]:
+        if x["case"] == "good probe":
+            assert x["sign_rule"]["use"] > x["rule"]["use"]
+        if x["bias_in_D"] == 4.0 and x["errors"].startswith("shared"):
+            assert x["sign_rule"]["correct"] > x["rule"]["correct"]
     c = {(c["errors"], c["case"], c["bias_in_D"]): c["rule"] for c in RESULT["simulation"]["cases"]}
     assert c[("shared by all wafers, common run shift removed", "good probe", 0.0)]["use"] < 0.80
     assert c[("independent per wafer", "constant bias", 2.0)]["correct"] < 0.5

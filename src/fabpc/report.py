@@ -310,7 +310,8 @@ def block_gauge(g: dict) -> str:
     out += "Check against the handbook, probe 2362:\n\n| Quantity | Handbook page | Published | Here | Match |\n|---|---|---|---|---|\n"
     for c in g["handbook_check"]:
         out += f"| {c['quantity']} | {c['page']} | {f(c['published'], 4)} | {f(c['here'], 4)} | {'yes' if c['match'] else '**no**'} |\n"
-    out += "\nMatch: equal at four decimals, allowing one unit in the last digit.\n"
+    out += ("\ns1 = SD of one reading; s2 = SD of the averages of 6 readings within a run; s3 = SD of the two run averages. Pooled = all wafers "
+            "together. Match: equal at four decimals, allowing one unit in the last digit.\n")
     out += ("\nWhere the variance comes from (repeating the reading / day to day / run to run):\n\n"
             "| Probe | SD of one reading: run 1, run 2 | Shares, one reading | Shares, average of 6 | SD of a recorded value |\n|---|---|---|---|---|\n")
     for p in ps:
@@ -357,7 +358,7 @@ def block_gauge_form(g: dict) -> str:
     for p in g["probes"]:
         if p["verdict"] == "stop":
             limit = (g["rule"]["noise_variance_ratio_line"] ** 0.5) * p["s1_by_run"][0]
-            out += (f"| {p['probe']} | SD of one reading rose from {f(p['s1_by_run'][0])} to {f(p['s1_by_run'][1])} (limit {f(limit)}); "
+            out += (f"| {p['probe']} | standard deviation (SD) of one reading rose from {f(p['s1_by_run'][0])} to {f(p['s1_by_run'][1])} (limit {f(limit)}); "
                     f"bias went from {_sgn(p['bias_by_run'][0])} to {_sgn(p['bias_by_run'][1])} | stop: a fixed correction cannot repair it |\n")
         elif p["verdict"] == "correct":
             out += (f"| {p['probe']} | bias {_sgn(p['bias'])} [{_sgn(p['bias_ci'][0])}, {_sgn(p['bias_ci'][1])}], low in both runs | "
@@ -365,16 +366,18 @@ def block_gauge_form(g: dict) -> str:
     lo, hi = g["simulated_lots"]["spec_assumed"]
     lots = g["simulated_lots"]["lots"]
     hit = [x for x in lots if x["verdict"] != "use"]
+    n_out = sum(not x["in_spec"] for x in lots if x["verdict"] == "use")
     out += (f"\n**Affected lots (SIMULATED LOTS, assumed specification {f(lo, 1)} to {f(hi, 1)} ohm.cm).** {len(lots)} simulated lots were "
-            f"measured between the two checks; {len(hit)} used a probe that failed, {len(lots) - len(hit)} did not and stand.\n\n"
-            "| Lot | Probe | Recorded | Corrected | Distance rule | Action |\n|---|---|---|---|---|---|\n")
+            f"measured between the two checks; {len(hit)} used a probe that failed and are listed. The results of the other {len(lots) - len(hit)} stand as recorded"
+            f"{f', including {n_out} outside the specification, which goes the normal non-conforming route' if n_out else ''}.\n\n"
+            "| Lot | Probe | Recorded | Corrected | Re-measure if within | Action |\n|---|---|---|---|---|---|\n")
     for x in hit:
-        out += (f"| {x['lot']} | {x['probe']} | {f(x['recorded'])} | {f(x['value']) if x['value'] is not None else 'not possible'} | "
-                f"re-measure if within {f(x['margin'])} of a limit | **{x['action']}** |\n")
+        out += (f"| {x['lot']} | {x['probe']} | {f(x['recorded'])} | {f(x['value']) if x['value'] is not None else 'none'} | "
+                f"{f(x['margin'])} of a limit | **{x['action']}** |\n")
     p = next(v for v in ps.values() if v["verdict"] == "correct")
-    out += (f"\nDistance rule: 2 x SD of a recorded value; for a stopped probe plus the largest bias seen. "
+    out += (f"\nRe-measure distance: 2 x SD of a recorded value; for a stopped probe plus the largest bias seen. "
             f"For probe {p['probe']} the SD includes the uncertainty of the correction ({f(p['sd_correction'], 4)}). "
-            f"Line D = {f(g['rule']['line_D'])}.\n")
+            f"Line D (smallest bias worth acting on) = {f(g['rule']['line_D'])}.\n")
     return out
 
 

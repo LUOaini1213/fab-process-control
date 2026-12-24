@@ -193,7 +193,7 @@ Check against the handbook, probe 2362:
 | bias, both runs | 2.6.3.2 | -0.0393 | -0.0393 | yes |
 | SD of a corrected value | 2.6.3.2 | 0.0388 | 0.0388 | yes |
 
-Match: equal at four decimals, allowing one unit in the last digit.
+s1 = SD of one reading; s2 = SD of the averages of 6 readings within a run; s3 = SD of the two run averages. Pooled = all wafers together. Match: equal at four decimals, allowing one unit in the last digit.
 
 Where the variance comes from (repeating the reading / day to day / run to run):
 

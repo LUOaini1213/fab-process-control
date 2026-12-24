@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/LUOaini1213/fab-process-control/actions/workflows/ci.yml/badge.svg)](https://github.com/LUOaini1213/fab-process-control/actions/workflows/ci.yml)
 
-A personal portfolio project that works through the core toolkit of a semiconductor process-control engineer on one public fab dataset (UCI SECOM, 1,567 rows x 590 anonymised sensors), one published gauge study (NIST, silicon-wafer resistivity) and one documented simulator.
+A personal project that works through the core toolkit of a semiconductor process-control engineer on one public fab dataset (UCI SECOM, 1,567 rows x 590 anonymised sensors), one published gauge study (NIST, silicon-wafer resistivity) and one documented simulator.
 
 **Findings** (generated from `results/*.json`; CI regenerates the SECOM results from the SHA-256-pinned data on every push):
 
@@ -480,7 +480,18 @@ It rests on 300 published averages and standard deviations (SD) from one NIST st
 
 NIST had already published the variance split and the low reading of probe 2362. What is added here is the
 use / correct / stop rule, its error rates, and the [out-of-tolerance form](docs/gauge_oot_form.md) (its lots are simulated).
-The rule was written down in [docs/gauge_design.md](docs/gauge_design.md) before the verdicts were computed.
+The rule was written down in [docs/gauge_design.md](docs/gauge_design.md) before the verdicts were computed. NIST's own
+analysis, with its table of probe differences, had been read by then.
+
+How the rule decides:
+
+* **Line D** is the smallest bias worth acting on: one third of the SD of one recorded value. One third is an assumption.
+* **Stop** a probe if its reading variance in run 2 is significantly larger than in run 1 and more than twice as large, or if
+  its bias changed significantly, by more than 2D, between the runs.
+* **Correct** it if it is not stopped and its bias is significant, larger than D and on the same side in both runs.
+* **Use** it otherwise.
+* The **sign rule** is the simple method to compare with: correct a probe if all 10 of its differences (5 wafers x 2 runs)
+  are on the same side of zero, otherwise use it.
 
 <!-- BEGIN:gauge -->
 Data: 300 published rows, each the average and SD of 6 readings (the readings themselves are not published). Unit: ohm.cm. In 32 of 50 wafer-probe-run cells two or more of the six "days" carry the same date, and 39 cells contain both operators.
@@ -500,7 +511,7 @@ Check against the handbook, probe 2362:
 | bias, both runs | 2.6.3.2 | -0.0393 | -0.0393 | yes |
 | SD of a corrected value | 2.6.3.2 | 0.0388 | 0.0388 | yes |
 
-Match: equal at four decimals, allowing one unit in the last digit.
+s1 = SD of one reading; s2 = SD of the averages of 6 readings within a run; s3 = SD of the two run averages. Pooled = all wafers together. Match: equal at four decimals, allowing one unit in the last digit.
 
 Where the variance comes from (repeating the reading / day to day / run to run):
 
@@ -554,18 +565,24 @@ Simulated studies with a known answer (2000 per case, 1D = 0.020). Share of stud
 
 * **One number in the handbook does not match its own table.** Page 2.6.1.2 prints a pooled SD of 0.0710 for probe 2362.
   The 60 published SDs give 0.0729, and page 2.6.3.2 of the same handbook also uses 0.0729. This README uses 0.0729.
-* **Averaging changes what matters.** For one reading, almost all the variance comes from repeating the reading. The value
+* **Averaging changes what matters.** For one reading, 82% to 94% of the variance comes from repeating the reading. The value
   that gets recorded is an average of 6, and there the day and the month weigh much more. More readings on the same
   day would not remove that part.
-* **Probe 2362 is precise and wrong in the same direction every time**, so a constant repairs most of it: a correction taken from
-  run 1 alone halves its difference in run 2.
+* **Probe 2362 is precise and wrong in the same direction every time**, so a constant repairs part of it: a correction taken from
+  run 1 alone halves its difference in run 2. It does not finish the job: the bias left in run 2 is -0.024, slightly more
+  than line D. That is why the form asks for one new session after a correction.
 * **Probe 2062 is the opposite.** After run 1 the simple sign rule would have corrected it upwards. In run 2 it read high, so that
   correction would have made it worse. Over both runs the sign rule says "use", because the two errors cancel. The
   stop comes from its reading variance, not from the change of bias, which is large but not significant with 5 wafers.
   The other four probes read the same wafers in the same month and stayed well under the line of 2.
+* **The simple sign rule does almost as well here.** It gives the same verdict for 4 of the 5 probes, and in all three
+  simulations it acts on fewer good probes. When wafers share errors it also finds a large constant bias more often. What it
+  cannot do is stop a probe, so it misses probe 2062.
 * **The rule is cautious when errors are independent and over-active when they are not.** If all five wafers share the same day
   and month error, a good probe is acted on far more often than the planned 5 %. Two runs cannot tell which case holds, so
   "correct" and "stop" should lead to a repeat check, as the form requires. The variance test behind the stop does not depend on this.
+* **The faulty probe is part of the average it is compared with.** Without probe 2062 the bias of probe 2362 is -0.038
+  instead of -0.039, and none of the four remaining verdicts changes.
 * The rule also misses things: a constant bias of 2D is found in only a minority of studies when errors are independent.
 
 ## Verification

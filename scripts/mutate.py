@@ -147,6 +147,8 @@ MUTANTS: list[tuple[str, str, str, str, str]] = [
     ("M96", "src/fabpc/gauge.py", "margin = worst + 2.0 * u", "margin = 2.0 * u", "bias of a stopped probe left out of the distance"),
     ("M97", "src/fabpc/gauge.py", "if hashlib.sha256(raw).hexdigest() != SHA256:", "if False:", "changed data file accepted"),
     ("M98", "src/fabpc/report.py", "add {f(-p['bias'])} to every value", "add {f(p['bias'])} to every value", "form tells the user to add the bias"),
+    ("M99", "src/fabpc/gauge.py", "(np.abs(bias) > line) & same_sign", "(np.abs(bias) > line)", "sign change between runs still corrected"),
+    ("M100", "src/fabpc/gauge.py", "day = np.maximum(0.0, v2 - v1 / J)", "day = v2", "repeatability counted twice in line D"),
 ]
 
 

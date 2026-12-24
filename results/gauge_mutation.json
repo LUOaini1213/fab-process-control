@@ -1,7 +1,7 @@
 {
   "suite": "without SECOM data (data tests skipped)",
-  "killed": 21,
-  "mutants": 21,
+  "killed": 23,
+  "mutants": 23,
   "results": [
     {
       "id": "M78",
@@ -191,6 +191,24 @@
       "status": "killed",
       "returncode": 1,
       "killed_by": "tests/test_gauge.py::test_lots_are_labelled_simulated_and_match_the_form"
+    },
+    {
+      "id": "M99",
+      "file": "src/fabpc/gauge.py",
+      "description": "sign change between runs still corrected",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_opposite_signs_in_the_two_runs_are_not_corrected"
+    },
+    {
+      "id": "M100",
+      "file": "src/fabpc/gauge.py",
+      "description": "repeatability counted twice in line D",
+      "killed": true,
+      "status": "killed",
+      "returncode": 1,
+      "killed_by": "tests/test_gauge.py::test_line_d_by_hand"
     }
   ]
 }
