@@ -5,5 +5,6 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
-data/
+data/*
+!data/nist_resistivity.csv
 mutation_work/

@@ -2,11 +2,12 @@
 
 [![ci](https://github.com/LUOaini1213/fab-process-control/actions/workflows/ci.yml/badge.svg)](https://github.com/LUOaini1213/fab-process-control/actions/workflows/ci.yml)
 
-A personal portfolio project that works through the core toolkit of a semiconductor process-control engineer on one public fab dataset (UCI SECOM, 1,567 rows x 590 anonymised sensors) and one documented simulator.
+A personal project that works through the core toolkit of a semiconductor process-control engineer on one public fab dataset (UCI SECOM, 1,567 rows x 590 anonymised sensors), one published gauge study (NIST, silicon-wafer resistivity) and one documented simulator.
 
 **Findings** (generated from `results/*.json`; CI regenerates the SECOM results from the SHA-256-pinned data on every push):
 
 <!-- BEGIN:headline -->
+- **Gauge study (NIST wafers and probes):** of 5 probes, 3 can be used, 1 needs a correction (probe 2362, bias -0.039 ohm.cm) and 1 should be stopped (probe 2062, reading variance 3.2 times as large a month later). Repeating the reading makes up 90% of the variance of one reading on probe 2362.
 - **Unsupervised FDC does not predict fails.** All 9 PCA T²/SPE scores rank the 28 test-period fails at chance (smallest permutation p = 0.1084).
 - **A tuned tree ensemble has a small, real ranking skill.** HistGB fold-mean ROC-AUC 0.641 (p = 0.0045) and PR-AUC 0.144 (p = 0.0025) over 3 rolling-origin folds; refitted on fit + cal its ROC-AUC is 0.555 (p = 0.1334); on the single split its ROC-AUC 0.645 (p = 0.0060) does not survive Bonferroni over 13 methods.
 - **The densest PCA alarm cluster is a data-record fault, not a process excursion** (8D): 7 alarms in 20 rows vs 0.99 expected (scan-statistic p = 0.0020); alarmed test rows failed at 0.0% (27 rows) vs 5.4% for the rest.
@@ -23,6 +24,7 @@ What is here:
 | Data quality | missing-value profile, constant / near-constant sensors, imbalance, time coverage | SECOM (real, anonymised) |
 | SPC | individuals / moving-range and X-bar/R charts, EWMA, tabular CUSUM, Western Electric rules, Cp/Cpk, Phase I vs Phase II | SECOM |
 | Multivariate FDC | PCA Hotelling T² and SPE (Q) monitoring, contribution plots, compared with univariate baselines, logistic regression and gradient boosting on a time-based split and on three rolling-origin folds, with permutation tests | SECOM |
+| Gauge study | repeat / day / run variance of five resistivity probes, probe bias with intervals, a use / correct / stop rule, an out-of-tolerance form | NIST e-Handbook (real; lots on the form are **simulated**) |
 | DOE | 2^(4-1) screening, 2^3 factorial + centre points with ANOVA, rotatable central composite design, fitted vs true optimum | **simulation** |
 | Run-to-run APC | EWMA and double-EWMA on a drifting process, each tuned on separate replications; published stability condition and drift bias checked numerically | **simulation** |
 | FMEA / 8D | process FMEA with RPN for the simulated process; a worked 8D on an alarm cluster that the FDC actually raised in SECOM (a data-record fault, not a process excursion) | both |
@@ -55,11 +57,12 @@ python -m fabpc.cli all                            # results/*.json, results/fig
 pytest -q                                          # SECOM tests skip cleanly without the data
 ```
 
-* `python -m fabpc.cli arl | doe | r2r | fmea` run the simulation parts without SECOM.
+* `python -m fabpc.cli arl | doe | r2r | fmea | gauge` run without SECOM. The NIST gauge data are in the
+  repository; `python scripts/fetch_nist_gauge.py --check` compares them with the NIST file.
 * Results are rounded to 10 significant digits before writing; the JSON and
   Markdown outputs were checked to be byte-identical on Windows (Python 3.11)
   and Linux (Python 3.12) - see "Verification" below.
-* Raw SECOM files are not in the repository (`data/` is git-ignored).
+* Raw SECOM files are not in the repository (`data/secom/` is git-ignored).
 
 ## Evaluation design (leakage-safe)
 
@@ -469,29 +472,148 @@ Top rows (full table, rating scales and caveats in [docs/fmea.md](docs/fmea.md))
 
 The ratings are judgement for an illustrative simulated process, not plant data.
 
+### 8. Gauge study of five resistivity probes - `results/gauge_results.json`
+
+This part asks whether five four-point probes that measure silicon-wafer resistivity can be trusted, and what to do
+with each one. Three can be used, one needs a fixed correction and one should be stopped.
+It rests on 300 published averages and standard deviations (SD) from one NIST study with 5 wafers and 2 runs a month apart.
+
+NIST had already published the variance split and the low reading of probe 2362. What is added here is the
+use / correct / stop rule, its error rates, and the [out-of-tolerance form](docs/gauge_oot_form.md) (its lots are simulated).
+The rule was written down in [docs/gauge_design.md](docs/gauge_design.md) before the verdicts were computed. NIST's own
+analysis, with its table of probe differences, had been read by then.
+
+How the rule decides:
+
+* **Line D** is the smallest bias worth acting on: one third of the SD of one recorded value. One third is an assumption.
+* **Stop** a probe if its reading variance in run 2 is significantly larger than in run 1 and more than twice as large, or if
+  its bias changed significantly, by more than 2D, between the runs.
+* **Correct** it if it is not stopped and its bias is significant, larger than D and on the same side in both runs.
+* **Use** it otherwise.
+* The **sign rule** is the simple method to compare with: correct a probe if all 10 of its differences (5 wafers x 2 runs)
+  are on the same side of zero, otherwise use it.
+
+<!-- BEGIN:gauge -->
+Data: 300 published rows, each the average and SD of 6 readings (the readings themselves are not published). Unit: ohm.cm. In 32 of 50 wafer-probe-run cells two or more of the six "days" carry the same date, and 39 cells contain both operators.
+
+Check against the handbook, probe 2362:
+
+| Quantity | Handbook page | Published | Here | Match |
+|---|---|---|---|---|
+| s1, run 1 | 2.6.1.2 | 0.0658 | 0.0675 | **no** |
+| s1, run 2 | 2.6.1.2 | 0.0758 | 0.0779 | **no** |
+| s1, pooled | 2.6.1.2 | 0.0710 | 0.0729 | **no** |
+| s1, pooled | 2.6.3.2 | 0.0729 | 0.0729 | yes |
+| s2, pooled | 2.6.1.2 | 0.0362 | 0.0362 | yes |
+| s3, pooled | 2.6.1.2 | 0.0197 | 0.0196 | yes |
+| bias, run 1 | 2.6.3.2 | -0.0272 | -0.0272 | yes |
+| bias, run 2 | 2.6.3.2 | -0.0513 | -0.0513 | yes |
+| bias, both runs | 2.6.3.2 | -0.0393 | -0.0393 | yes |
+| SD of a corrected value | 2.6.3.2 | 0.0388 | 0.0388 | yes |
+
+s1 = SD of one reading; s2 = SD of the averages of 6 readings within a run; s3 = SD of the two run averages. Pooled = all wafers together. Match: equal at four decimals, allowing one unit in the last digit.
+
+Where the variance comes from (repeating the reading / day to day / run to run):
+
+| Probe | SD of one reading: run 1, run 2 | Shares, one reading | Shares, average of 6 | SD of a recorded value |
+|---|---|---|---|---|
+| 1 | 0.0952, 0.0889 | 87% / 8% / 4% | 53% / 31% / 16% | 0.0516 |
+| 281 | 0.1032, 0.1178 | 94% / 0% / 6% | 74% / 0% / 26% | 0.0526 |
+| 283 | 0.0905, 0.0939 | 82% / 6% / 12% | 43% / 20% / 37% | 0.0573 |
+| 2062 | 0.1050, 0.1876 | 83% / 0% / 17% | 44% / 0% / 56% | 0.0932 |
+| 2362 | 0.0675, 0.0779 | 90% / 7% / 3% | 60% / 29% / 11% | 0.0384 |
+
+The day component of probe 281 and 2062 was estimated below zero and is counted as zero.
+
+Probe against the five-probe average, with 99% intervals (all five hold together with at least 95%). Line D = 0.0201:
+
+| Probe | Bias, both runs | Run 1 | Run 2 | Change | Reading variance, run 2 / run 1 | Verdict | Simple sign rule | Sign rule after run 1 only |
+|---|---|---|---|---|---|---|---|---|
+| 1 | +0.015 [-0.017, +0.047] | +0.021 | +0.008 | -0.013 [-0.051, +0.025] | 0.87 | **use** | use | use |
+| 281 | +0.016 [-0.012, +0.044] | +0.019 | +0.012 | -0.007 [-0.052, +0.039] | 1.30 | **use** | use | use |
+| 283 | +0.002 [-0.017, +0.022] | +0.005 | 0.000 | -0.005 [-0.079, +0.068] | 1.08 | **use** | use | use |
+| 2062 | +0.006 [-0.009, +0.022] | -0.018 | +0.031 | +0.050 [-0.016, +0.115] | 3.19 | **stop** | use | correct |
+| 2362 | -0.039 [-0.048, -0.030] | -0.027 | -0.051 | -0.024 [-0.064, +0.016] | 1.33 | **correct** | correct | correct |
+
+"Use" for probe 1, 281, 283 means no bias was found, not that the bias was shown to be small: the interval reaches past line D.
+
+The verdicts stay the same for a line fraction of 0.10 to 0.60 and change at 0.75.
+
+Correction estimated on run 1, applied to run 2 (root mean square difference over 5 wafers):
+
+| Probe | Run 2, uncorrected | Run 2, corrected with run 1 |
+|---|---|---|
+| 1 | 0.0167 | 0.0198 |
+| 281 | 0.0173 | 0.0139 |
+| 283 | 0.0199 | 0.0206 |
+| 2062 | 0.0368 | 0.0532 |
+| 2362 | 0.0520 | 0.0255 |
+
+Simulated studies with a known answer (2000 per case, 1D = 0.020). Share of studies in which the rule (in brackets: the sign rule) does the right thing:
+
+| True state of the probe | Right verdict | Errors independent per wafer | Shared by wafers, common shift removed | Shared by wafers |
+|---|---|---|---|---|
+| good | use | 98.6% (99.7%) | 74.6% (92.2%) | 42.5% (81.8%) |
+| constant bias 2D | correct | 16.8% (10.8%) | 62.4% (53.9%) | 40.3% (40.9%) |
+| constant bias 4D | correct | 71.1% (63.2%) | 86.8% (96.2%) | 62.6% (80.5%) |
+| bias moves by 6D | stop | 45.4% (0.0%) | 93.2% (0.0%) | 81.7% (0.0%) |
+| reading variance x 3 | stop | 99.6% (0.0%) | 99.8% (0.0%) | 99.6% (0.0%) |
+<!-- END:gauge -->
+
+![share of variance per probe](results/figures/gauge_components.png)
+![probe bias](results/figures/gauge_probe_bias.png)
+
+* **One number in the handbook does not match its own table.** Page 2.6.1.2 prints a pooled SD of 0.0710 for probe 2362.
+  The 60 published SDs give 0.0729, and page 2.6.3.2 of the same handbook also uses 0.0729. This README uses 0.0729.
+* **Averaging changes what matters.** For one reading, 82% to 94% of the variance comes from repeating the reading. The value
+  that gets recorded is an average of 6, and there the day and the month weigh much more. More readings on the same
+  day would not remove that part.
+* **Probe 2362 is precise and wrong in the same direction every time**, so a constant repairs part of it: a correction taken from
+  run 1 alone halves its difference in run 2. It does not finish the job: the bias left in run 2 is -0.024, slightly more
+  than line D. That is why the form asks for one new session after a correction.
+* **Probe 2062 is the opposite.** After run 1 the simple sign rule would have corrected it upwards. In run 2 it read high, so that
+  correction would have made it worse. Over both runs the sign rule says "use", because the two errors cancel. The
+  stop comes from its reading variance, not from the change of bias, which is large but not significant with 5 wafers.
+  The other four probes read the same wafers in the same month and stayed well under the line of 2.
+* **The simple sign rule does almost as well here.** It gives the same verdict for 4 of the 5 probes, and in all three
+  simulations it acts on fewer good probes. When wafers share errors it also finds a large constant bias more often. What it
+  cannot do is stop a probe, so it misses probe 2062.
+* **The rule is cautious when errors are independent and over-active when they are not.** If all five wafers share the same day
+  and month error, a good probe is acted on far more often than the planned 5 %. Two runs cannot tell which case holds, so
+  "correct" and "stop" should lead to a repeat check, as the form requires. The variance test behind the stop does not depend on this.
+* **The faulty probe is part of the average it is compared with.** Without probe 2062 the bias of probe 2362 is -0.038
+  instead of -0.039, and none of the four remaining verdicts changes.
+* The rule also misses things: a constant bias of 2D is found in only a minority of studies when errors are independent.
+
 ## Verification
 
 * Unit tests check the implementations against the worked examples in the
   NIST/SEMATECH e-Handbook (individuals chart, EWMA, tabular CUSUM and its ARL
-  table, 2^(4-1) run list, CCD alpha, stationary point), against scikit-learn
+  table, the gauge-study tables, 2^(4-1) run list, CCD alpha, stationary point), against scikit-learn
   (PR-AUC, ROC-AUC), against Bestgen's exact random-ranking AP examples,
   against Monte Carlo (Jackson-Mudholkar SPE limit, scan-statistic null on a
   case with a known answer) and against hand-computed controller steps.
 * Mutation testing (`scripts/mutate.py`) injects deliberate bugs one at a
   time and requires the test suite to fail; the result is in
-  [docs/mutation_report.md](docs/mutation_report.md).
+  [docs/mutation_report.md](docs/mutation_report.md). The gauge-study mutants (M78 onward) were run on their own,
+  without the SECOM data: [results/gauge_mutation.json](results/gauge_mutation.json).
 * Golden tests regenerate every results JSON and compare bytes.
   `scripts/repro_check.py` regenerates everything (JSON, Markdown, PNG) and
   compares it with `results/`; reports from Windows and from Linux (WSL) are in
   [docs/repro/](docs/repro/). JSON and Markdown are byte-identical across the
   two; PNGs are pixel-identical but not byte-identical, because the two zlib
-  builds compress the same pixels differently.
+  builds compress the same pixels differently. Those reports were made before the gauge study was added; its
+  JSON has been regenerated byte for byte on Windows only.
 * One reproducibility bug was found this way: the "true optimum" of the DOE
   toy came from a numerical optimiser whose last digits differed between
   platforms; it is now computed in closed form (`doe_study.true_optimum`) and
   checked against the optimiser in a test.
 
 ## Limitations
+
+* Gauge study: bias is relative to the average of these five probes, not to a certified value; two runs give almost no
+  information on how a third month would look; line D, the one-third fraction and the factor of 2 on variance are
+  assumptions; operator and temperature are recorded in the data but not modelled.
 
 * SECOM sensors and steps are anonymous; no physical interpretation is
   possible, and the pass/fail label is a downstream in-house test whose link to
@@ -514,6 +636,12 @@ The ratings are judgement for an illustrative simulated process, not plant data.
 
 ## Data attribution
 
+Resistivity data: NIST/SEMATECH e-Handbook of Statistical Methods, section 2.6.1, file `MPC61.DAT`
+(data from Carroll Croarkin, NIST), <https://www.itl.nist.gov/div898/handbook/mpc/section6/mpc61.htm>, retrieved 2026-12-24.
+Republished courtesy of the National Institute of Standards and Technology. The data were changed on 2026-12-24 in
+layout only (header removed, columns written as CSV; no value altered). NIST provides the data "as is", without
+warranty; works of NIST employees are not subject to copyright in the United States and may be in other countries. NIST does not endorse this project.
+
 SECOM data: McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine
 Learning Repository. <https://doi.org/10.24432/C54305>. Licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This repository does
@@ -529,10 +657,19 @@ are used under the same CC BY 4.0 licence with the attribution above.
 ```
 src/fabpc/      secom.py (loading, split, preprocessing)  spc.py  mspc.py  metrics.py
                 secom_analysis.py  simulator.py  doe.py  doe_study.py  r2r.py  r2r_study.py
-                fmea.py  plots.py  report.py  cli.py
-scripts/        fetch_secom.py  mutate.py  repro_check.py
+                fmea.py  gauge.py  plots.py  report.py  cli.py
+data/           nist_resistivity.csv (NIST, 300 rows)
+scripts/        fetch_secom.py  fetch_nist_gauge.py  mutate.py  repro_check.py
 tests/          unit, golden and (data-dependent, auto-skipped) SECOM tests
 results/        JSON results, summary.md, figures/
-docs/           sources.md  8D_example.md  fmea.md  mutation_report.md  repro/ (Windows / Linux reports)
+docs/           sources.md  8D_example.md  gauge_design.md  gauge_oot_form.md  fmea.md  mutation_report.md  repro/ (Windows / Linux reports)
 requirements-lock.txt   fully pinned environment used for results/
 ```
+
+## 中文摘要
+
+1. 这个仓用公开数据和一个写明参数的模拟器，把晶圆厂制程控制的常用方法做了一遍：控制图、多变量故障检测、实验设计、批间控制、量具研究。
+2. 量具研究用 NIST（美国国家标准与技术研究院）公布的 300 行均值和标准差：5 片硅片、5 支探针、2 轮，每行来自 6 次读数，原始读数没有公开。
+3. 结果：3 支探针可以用；2362 号稳定偏低，要加固定修正；2062 号第二轮的读数波动明显变大，应停用。
+4. 手册一处合并标准差印的是 0.0710，用它自己的数据表算出来是 0.0729，手册另一页用的也是 0.0729。
+5. 前提：偏差是相对五支探针的平均值，不是相对标准值；只有两轮；处理单里的批次是模拟的；判断线是本项目自己定的。

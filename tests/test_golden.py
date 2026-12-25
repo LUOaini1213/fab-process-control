@@ -12,7 +12,7 @@ RESULTS = ROOT / "results"
 
 
 @pytest.mark.parametrize("name,func", [("r2r_results.json", cli.cmd_r2r), ("doe_results.json", cli.cmd_doe),
-                                       ("cusum_arl.json", cli.cmd_arl)])
+                                       ("cusum_arl.json", cli.cmd_arl), ("gauge_results.json", cli.cmd_gauge)])
 def test_simulation_results_reproduce_byte_for_byte(tmp_path, name, func):
     assert func(results=tmp_path, figures=False) == 0
     assert (tmp_path / name).read_bytes() == (RESULTS / name).read_bytes()
@@ -27,7 +27,7 @@ def test_fmea_results_reproduce(tmp_path):
 def test_readme_blocks_in_sync_with_results(monkeypatch):
     monkeypatch.chdir(ROOT)
     assert report.main(check=True, results=RESULTS, readme=ROOT / "README.md",
-                       docs=(ROOT / "docs" / "fmea.md",)) == 0
+                       docs=tuple(ROOT / p for p in report.DOCS_WITH_BLOCKS)) == 0
 
 
 def test_summary_in_sync_with_results(tmp_path):
@@ -69,7 +69,7 @@ def test_secom_results_reproduce_byte_for_byte(tmp_path):
 def test_readme_has_every_generated_block_once():
     """report --check only compares blocks that exist; deleting a marker must fail here."""
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    for name in [k for k in report.BLOCKS if k != "fmea_full"] + ["headline"]:
+    for name in [k for k in report.BLOCKS if k not in report.DOC_ONLY_BLOCKS] + ["headline"]:
         assert text.count(f"<!-- BEGIN:{name} -->") == 1, name
         assert text.count(f"<!-- END:{name} -->") == 1, name
     # the findings block is on the first screen, above the method table

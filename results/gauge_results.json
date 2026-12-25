@@ -1,0 +1,1315 @@
+{
+  "carry_forward": [
+    {
+      "probe": 1,
+      "rms_after_run1_correction": 0.01981722158,
+      "rms_uncorrected": 0.01673877807,
+      "run1_bias": 0.021354,
+      "run2_bias_after_run1_correction": -0.013312,
+      "run2_bias_uncorrected": 0.008042
+    },
+    {
+      "probe": 281,
+      "rms_after_run1_correction": 0.0139281973,
+      "rms_uncorrected": 0.01732259706,
+      "run1_bias": 0.01917066667,
+      "run2_bias_after_run1_correction": -0.006818666667,
+      "run2_bias_uncorrected": 0.012352
+    },
+    {
+      "probe": 283,
+      "rms_after_run1_correction": 0.02055067514,
+      "rms_uncorrected": 0.01985441462,
+      "run1_bias": 0.005020666667,
+      "run2_bias_after_run1_correction": -0.005312,
+      "run2_bias_uncorrected": -0.0002913333333
+    },
+    {
+      "probe": 2062,
+      "rms_after_run1_correction": 0.05321958787,
+      "rms_uncorrected": 0.03680259897,
+      "run1_bias": -0.01831266667,
+      "run2_bias_after_run1_correction": 0.049508,
+      "run2_bias_uncorrected": 0.03119533333
+    },
+    {
+      "probe": 2362,
+      "rms_after_run1_correction": 0.0255285818,
+      "rms_uncorrected": 0.05200050985,
+      "run1_bias": -0.02723266667,
+      "run2_bias_after_run1_correction": -0.02406533333,
+      "run2_bias_uncorrected": -0.051298
+    }
+  ],
+  "data": {
+    "cells_with_repeated_date": 32,
+    "cells_with_two_operators": 39,
+    "csv_sha256": "0f19891734ca03659821d4d54bfb9cab00ecd1ea9f0a37cdbfb3bb0247126057",
+    "n_cells": 50,
+    "n_rows": 300,
+    "row_is": "average and SD of 6 readings; the readings themselves are not published",
+    "source": "NIST/SEMATECH e-Handbook, MPC61.DAT",
+    "unit": "ohm.cm"
+  },
+  "differences_by_wafer_and_run": [
+    [
+      [
+        0.02474666667,
+        -0.01187
+      ],
+      [
+        -0.003536666667,
+        -0.0006233333333
+      ],
+      [
+        0.04004333333,
+        0.01086333333
+      ],
+      [
+        0.03934,
+        0.03246
+      ],
+      [
+        0.006176666667,
+        0.00938
+      ]
+    ],
+    [
+      [
+        0.01076333333,
+        0.03233
+      ],
+      [
+        0.03946333333,
+        0.005076666667
+      ],
+      [
+        0.01869333333,
+        0.01061333333
+      ],
+      [
+        -0.01069333333,
+        -0.003673333333
+      ],
+      [
+        0.03762666667,
+        0.01741333333
+      ]
+    ],
+    [
+      [
+        0.01924666667,
+        -0.02580333333
+      ],
+      [
+        0.00573,
+        0.02389333333
+      ],
+      [
+        -0.02007333333,
+        0.0002133333333
+      ],
+      [
+        0.02459,
+        -0.01904
+      ],
+      [
+        -0.00439,
+        0.01928
+      ]
+    ],
+    [
+      [
+        -0.01753666667,
+        0.05609666667
+      ],
+      [
+        -0.03225333333,
+        0.03732666667
+      ],
+      [
+        -0.01259,
+        0.01811333333
+      ],
+      [
+        -0.02804333333,
+        0.04362666667
+      ],
+      [
+        -0.00114,
+        0.0008133333333
+      ]
+    ],
+    [
+      [
+        -0.03722,
+        -0.05075333333
+      ],
+      [
+        -0.009403333333,
+        -0.06567333333
+      ],
+      [
+        -0.02607333333,
+        -0.03980333333
+      ],
+      [
+        -0.02519333333,
+        -0.05337333333
+      ],
+      [
+        -0.03827333333,
+        -0.04688666667
+      ]
+    ]
+  ],
+  "handbook_check": [
+    {
+      "here": 0.06750898459,
+      "match": false,
+      "page": "2.6.1.2",
+      "published": 0.0658,
+      "quantity": "s1, run 1"
+    },
+    {
+      "here": 0.07785663962,
+      "match": false,
+      "page": "2.6.1.2",
+      "published": 0.0758,
+      "quantity": "s1, run 2"
+    },
+    {
+      "here": 0.07286672537,
+      "match": false,
+      "page": "2.6.1.2",
+      "published": 0.071,
+      "quantity": "s1, pooled"
+    },
+    {
+      "here": 0.07286672537,
+      "match": true,
+      "page": "2.6.3.2",
+      "published": 0.0729,
+      "quantity": "s1, pooled"
+    },
+    {
+      "here": 0.03616824067,
+      "match": true,
+      "page": "2.6.1.2",
+      "published": 0.0362,
+      "quantity": "s2, pooled"
+    },
+    {
+      "here": 0.01964523621,
+      "match": true,
+      "page": "2.6.1.2",
+      "published": 0.0197,
+      "quantity": "s3, pooled"
+    },
+    {
+      "here": -0.02723266667,
+      "match": true,
+      "page": "2.6.3.2",
+      "published": -0.0272,
+      "quantity": "bias, run 1"
+    },
+    {
+      "here": -0.051298,
+      "match": true,
+      "page": "2.6.3.2",
+      "published": -0.0513,
+      "quantity": "bias, run 2"
+    },
+    {
+      "here": -0.03926533333,
+      "match": true,
+      "page": "2.6.3.2",
+      "published": -0.0393,
+      "quantity": "bias, both runs"
+    },
+    {
+      "here": 0.03875858657,
+      "match": true,
+      "page": "2.6.3.2",
+      "published": 0.0388,
+      "quantity": "SD of a corrected value"
+    }
+  ],
+  "handbook_probe_2362": {
+    "level2_sd": [
+      [
+        0.03594347878,
+        0.04532291547
+      ],
+      [
+        0.04721990047,
+        0.02147458187
+      ],
+      [
+        0.02727934506,
+        0.02756306708
+      ],
+      [
+        0.0231896888,
+        0.05368843451
+      ],
+      [
+        0.02744269788,
+        0.03697624463
+      ]
+    ],
+    "level3_sd": [
+      0.02223850827,
+      0.002710575995,
+      0.02884995667,
+      0.01328182237,
+      0.02047074132
+    ],
+    "run_average": [
+      [
+        95.09281667,
+        95.12426667
+      ],
+      [
+        99.30595,
+        99.30978333
+      ],
+      [
+        96.03573333,
+        96.07653333
+      ],
+      [
+        101.0602167,
+        101.079
+      ],
+      [
+        94.21481667,
+        94.24376667
+      ]
+    ]
+  },
+  "probes": [
+    {
+      "bias": 0.014698,
+      "bias_by_run": [
+        0.021354,
+        0.008042
+      ],
+      "bias_ci": [
+        -0.017246708,
+        0.046642708
+      ],
+      "bias_shown_small": false,
+      "change": -0.013312,
+      "change_ci": [
+        -0.05144948862,
+        0.02482548862
+      ],
+      "component_sd_used": {
+        "day": 0.02874427653,
+        "repeat": 0.09210106405,
+        "run": 0.02054016418
+      },
+      "component_var_estimated": {
+        "day": 0.0008262334333,
+        "repeat": 0.008482606,
+        "run": 0.0004218983444
+      },
+      "component_var_used": {
+        "day": 0.0008262334333,
+        "repeat": 0.008482606,
+        "run": 0.0004218983444
+      },
+      "noise_variance_ratio": 0.8726201519,
+      "probe": 1,
+      "s1": 0.09210106405,
+      "s1_by_run": [
+        0.0951819941,
+        0.08891344105
+      ],
+      "s1_ci95": [
+        0.08528431174,
+        0.1001113657
+      ],
+      "s1_df": 300,
+      "s2": 0.04732864989,
+      "s2_df": 50,
+      "s3": 0.02819985569,
+      "s3_df": 5,
+      "sd_correction": 0.0058259785,
+      "sd_recorded_value": 0.05159359887,
+      "share_average_of_6": {
+        "day": 0.3103924286,
+        "repeat": 0.531112349,
+        "run": 0.1584952224
+      },
+      "share_one_reading": {
+        "day": 0.08490963915,
+        "repeat": 0.8717330786,
+        "run": 0.04335728226
+      },
+      "sign_rule": "use",
+      "sign_rule_run1_only": "use",
+      "stop_because_bias_moved": false,
+      "stop_because_noise_grew": false,
+      "sums_of_squares": {
+        "occasion": 0.67200033,
+        "run": 0.143141735,
+        "within": 2.5447818
+      },
+      "total_var_direct": 0.009730737778,
+      "total_var_used": 0.009730737778,
+      "verdict": "use"
+    },
+    {
+      "bias": 0.01576133333,
+      "bias_by_run": [
+        0.01917066667,
+        0.012352
+      ],
+      "bias_ci": [
+        -0.01227802889,
+        0.04380069555
+      ],
+      "bias_shown_small": false,
+      "change": -0.006818666667,
+      "change_ci": [
+        -0.05214315154,
+        0.03850581821
+      ],
+      "component_sd_used": {
+        "day": 0.0,
+        "repeat": 0.1107484018,
+        "run": 0.02682256388
+      },
+      "component_var_estimated": {
+        "day": -8.305618333e-05,
+        "repeat": 0.0122652085,
+        "run": 0.0007194499333
+      },
+      "component_var_used": {
+        "day": 0.0,
+        "repeat": 0.0122652085,
+        "run": 0.0007194499333
+      },
+      "noise_variance_ratio": 1.304078999,
+      "probe": 281,
+      "s1": 0.1107484018,
+      "s1_by_run": [
+        0.1031819622,
+        0.1178299608
+      ],
+      "s1_ci95": [
+        0.1025514886,
+        0.1203805175
+      ],
+      "s1_df": 300,
+      "s2": 0.04428481945,
+      "s2_df": 50,
+      "s3": 0.03234667637,
+      "s3_df": 5,
+      "sd_correction": 0.005342620784,
+      "sd_recorded_value": 0.05257044179,
+      "share_average_of_6": {
+        "day": 0.0,
+        "repeat": 0.7396741332,
+        "run": 0.2603258668
+      },
+      "share_one_reading": {
+        "day": 0.0,
+        "repeat": 0.9445923097,
+        "run": 0.05540769032
+      },
+      "sign_rule": "use",
+      "sign_rule_run1_only": "use",
+      "stop_because_bias_moved": false,
+      "stop_because_noise_grew": false,
+      "sums_of_squares": {
+        "occasion": 0.58834357,
+        "run": 0.188335345,
+        "within": 3.67956255
+      },
+      "total_var_direct": 0.01290160225,
+      "total_var_used": 0.01298465843,
+      "verdict": "use"
+    },
+    {
+      "bias": 0.002364666667,
+      "bias_by_run": [
+        0.005020666667,
+        -0.0002913333333
+      ],
+      "bias_ci": [
+        -0.01727459764,
+        0.02200393097
+      ],
+      "bias_shown_small": false,
+      "change": -0.005312,
+      "change_ci": [
+        -0.07878819818,
+        0.06816419818
+      ],
+      "component_sd_used": {
+        "day": 0.02589956874,
+        "repeat": 0.09221268803,
+        "run": 0.03464659804
+      },
+      "component_var_estimated": {
+        "day": 0.0006707876611,
+        "repeat": 0.008503179833,
+        "run": 0.001200386756
+      },
+      "component_var_used": {
+        "day": 0.0006707876611,
+        "repeat": 0.008503179833,
+        "run": 0.001200386756
+      },
+      "noise_variance_ratio": 1.078136195,
+      "probe": 283,
+      "s1": 0.09221268803,
+      "s1_by_run": [
+        0.09046251894,
+        0.09393025249
+      ],
+      "s1_ci95": [
+        0.085387674,
+        0.1002326979
+      ],
+      "s1_df": 300,
+      "s2": 0.04569446684,
+      "s2_df": 50,
+      "s3": 0.03934951256,
+      "s3_df": 5,
+      "sd_correction": 0.006096646077,
+      "sd_recorded_value": 0.05734432017,
+      "share_average_of_6": {
+        "day": 0.2039878255,
+        "repeat": 0.4309722397,
+        "run": 0.3650399348
+      },
+      "share_one_reading": {
+        "day": 0.06465825679,
+        "repeat": 0.8196346132,
+        "run": 0.11570713
+      },
+      "sign_rule": "use",
+      "sign_rule_run1_only": "use",
+      "stop_because_bias_moved": false,
+      "stop_because_noise_grew": false,
+      "sums_of_squares": {
+        "occasion": 0.62639529,
+        "run": 0.278709145,
+        "within": 2.55095395
+      },
+      "total_var_direct": 0.01037435425,
+      "total_var_used": 0.01037435425,
+      "verdict": "use"
+    },
+    {
+      "bias": 0.006441333333,
+      "bias_by_run": [
+        -0.01831266667,
+        0.03119533333
+      ],
+      "bias_ci": [
+        -0.009476546571,
+        0.02235921324
+      ],
+      "bias_shown_small": false,
+      "change": 0.049508,
+      "change_ci": [
+        -0.01634128483,
+        0.1153572848
+      ],
+      "component_sd_used": {
+        "day": 0.0,
+        "repeat": 0.1519997555,
+        "run": 0.06947946291
+      },
+      "component_var_estimated": {
+        "day": -0.0005423270444,
+        "repeat": 0.02310392567,
+        "run": 0.004827395767
+      },
+      "component_var_used": {
+        "day": 0.0,
+        "repeat": 0.02310392567,
+        "run": 0.004827395767
+      },
+      "noise_variance_ratio": 3.190089595,
+      "probe": 2062,
+      "s1": 0.1519997555,
+      "s1_by_run": [
+        0.1050137658,
+        0.1875632169
+      ],
+      "s1_ci95": [
+        0.1407496717,
+        0.1652196233
+      ],
+      "s1_df": 300,
+      "s2": 0.05751806006,
+      "s2_df": 50,
+      "s3": 0.07334019116,
+      "s3_df": 5,
+      "sd_correction": 0.009804362486,
+      "sd_recorded_value": 0.09315605211,
+      "share_average_of_6": {
+        "day": 0.0,
+        "repeat": 0.4437234469,
+        "run": 0.5562765531
+      },
+      "share_one_reading": {
+        "day": 0.0,
+        "repeat": 0.8271690876,
+        "run": 0.1728309124
+      },
+      "sign_rule": "use",
+      "sign_rule_run1_only": "correct",
+      "stop_because_bias_moved": false,
+      "stop_because_noise_grew": true,
+      "sums_of_squares": {
+        "occasion": 0.99249817,
+        "run": 0.968181055,
+        "within": 6.9311777
+      },
+      "total_var_direct": 0.02738899439,
+      "total_var_used": 0.02793132143,
+      "verdict": "stop"
+    },
+    {
+      "bias": -0.03926533333,
+      "bias_by_run": [
+        -0.02723266667,
+        -0.051298
+      ],
+      "bias_ci": [
+        -0.04825757885,
+        -0.03027308782
+      ],
+      "bias_shown_small": false,
+      "change": -0.02406533333,
+      "change_ci": [
+        -0.06407830155,
+        0.01594763489
+      ],
+      "component_sd_used": {
+        "day": 0.02057219051,
+        "repeat": 0.07286672537,
+        "run": 0.0129580747
+      },
+      "component_var_estimated": {
+        "day": 0.0004232150222,
+        "repeat": 0.005309559667,
+        "run": 0.0001679117
+      },
+      "component_var_used": {
+        "day": 0.0004232150222,
+        "repeat": 0.005309559667,
+        "run": 0.0001679117
+      },
+      "noise_variance_ratio": 1.330050586,
+      "probe": 2362,
+      "s1": 0.07286672537,
+      "s1_by_run": [
+        0.06750898459,
+        0.07785663962
+      ],
+      "s1_ci95": [
+        0.06747358009,
+        0.07920415976
+      ],
+      "s1_df": 300,
+      "s2": 0.03616824067,
+      "s2_df": 50,
+      "s3": 0.01964523621,
+      "s3_df": 5,
+      "sd_correction": 0.005116121559,
+      "sd_recorded_value": 0.03841943952,
+      "share_average_of_6": {
+        "day": 0.2867206846,
+        "repeat": 0.5995221115,
+        "run": 0.1137572039
+      },
+      "share_one_reading": {
+        "day": 0.07172301565,
+        "repeat": 0.8998206847,
+        "run": 0.02845629965
+      },
+      "sign_rule": "correct",
+      "sign_rule_run1_only": "correct",
+      "stop_because_bias_moved": false,
+      "stop_because_noise_grew": false,
+      "sums_of_squares": {
+        "occasion": 0.39244249,
+        "run": 0.069468355,
+        "within": 1.5928679
+      },
+      "total_var_direct": 0.005900686389,
+      "total_var_used": 0.005900686389,
+      "verdict": "correct"
+    }
+  ],
+  "rule": {
+    "alpha_family": 0.05,
+    "extra_sd_from_bias_D": 0.05409255339,
+    "interval_level_per_probe": 0.99,
+    "line_D": 0.02013434986,
+    "line_fraction": 0.3333333333,
+    "noise_ratio_f_line": 1.464731129,
+    "noise_variance_ratio_line": 2.0,
+    "pooled_component_var": {
+      "day": 0.0002589705778,
+      "repeat": 0.01153289593,
+      "run": 0.0014674085
+    }
+  },
+  "sensitivity": {
+    "line_fraction": [
+      {
+        "fraction": 0.1,
+        "verdicts": [
+          "use",
+          "use",
+          "use",
+          "stop",
+          "correct"
+        ]
+      },
+      {
+        "fraction": 0.2,
+        "verdicts": [
+          "use",
+          "use",
+          "use",
+          "stop",
+          "correct"
+        ]
+      },
+      {
+        "fraction": 0.25,
+        "verdicts": [
+          "use",
+          "use",
+          "use",
+          "stop",
+          "correct"
+        ]
+      },
+      {
+        "fraction": 0.3333333333,
+        "verdicts": [
+          "use",
+          "use",
+          "use",
+          "stop",
+          "correct"
+        ]
+      },
+      {
+        "fraction": 0.5,
+        "verdicts": [
+          "use",
+          "use",
+          "use",
+          "stop",
+          "correct"
+        ]
+      },
+      {
+        "fraction": 0.6,
+        "verdicts": [
+          "use",
+          "use",
+          "use",
+          "stop",
+          "correct"
+        ]
+      },
+      {
+        "fraction": 0.75,
+        "verdicts": [
+          "use",
+          "use",
+          "use",
+          "stop",
+          "use"
+        ]
+      }
+    ],
+    "without_stopped_probes": [
+      {
+        "bias": 0.01630833333,
+        "probe": 1,
+        "verdict": "use"
+      },
+      {
+        "bias": 0.01737166667,
+        "probe": 281,
+        "verdict": "use"
+      },
+      {
+        "bias": 0.003975,
+        "probe": 283,
+        "verdict": "use"
+      },
+      {
+        "bias": -0.037655,
+        "probe": 2362,
+        "verdict": "correct"
+      }
+    ]
+  },
+  "simulated_lots": {
+    "lots": [
+      {
+        "action": "result stands",
+        "in_spec": true,
+        "lot": "SIM-01",
+        "margin": 0.0,
+        "probe": 1,
+        "recorded": 96.528,
+        "value": 96.528,
+        "verdict": "use"
+      },
+      {
+        "action": "result stands",
+        "in_spec": true,
+        "lot": "SIM-02",
+        "margin": 0.0,
+        "probe": 281,
+        "recorded": 96.271,
+        "value": 96.271,
+        "verdict": "use"
+      },
+      {
+        "action": "result stands",
+        "in_spec": true,
+        "lot": "SIM-03",
+        "margin": 0.0,
+        "probe": 283,
+        "recorded": 102.072,
+        "value": 102.072,
+        "verdict": "use"
+      },
+      {
+        "action": "hold, quality decides on record",
+        "in_spec": true,
+        "lot": "SIM-04",
+        "margin": 0.2175074376,
+        "probe": 2062,
+        "recorded": 100.345,
+        "value": null,
+        "verdict": "stop"
+      },
+      {
+        "action": "re-measure",
+        "in_spec": false,
+        "lot": "SIM-05",
+        "margin": 0.07751717315,
+        "probe": 2362,
+        "recorded": 94.951,
+        "value": 94.99026533,
+        "verdict": "correct"
+      },
+      {
+        "action": "result stands",
+        "in_spec": true,
+        "lot": "SIM-06",
+        "margin": 0.0,
+        "probe": 1,
+        "recorded": 103.949,
+        "value": 103.949,
+        "verdict": "use"
+      },
+      {
+        "action": "result stands",
+        "in_spec": true,
+        "lot": "SIM-07",
+        "margin": 0.0,
+        "probe": 281,
+        "recorded": 101.387,
+        "value": 101.387,
+        "verdict": "use"
+      },
+      {
+        "action": "result stands",
+        "in_spec": false,
+        "lot": "SIM-08",
+        "margin": 0.0,
+        "probe": 283,
+        "recorded": 94.889,
+        "value": 94.889,
+        "verdict": "use"
+      },
+      {
+        "action": "hold, re-measure",
+        "in_spec": false,
+        "lot": "SIM-09",
+        "margin": 0.2175074376,
+        "probe": 2062,
+        "recorded": 105.148,
+        "value": null,
+        "verdict": "stop"
+      },
+      {
+        "action": "record corrected value",
+        "in_spec": true,
+        "lot": "SIM-10",
+        "margin": 0.07751717315,
+        "probe": 2362,
+        "recorded": 102.548,
+        "value": 102.5872653,
+        "verdict": "correct"
+      },
+      {
+        "action": "result stands",
+        "in_spec": true,
+        "lot": "SIM-11",
+        "margin": 0.0,
+        "probe": 1,
+        "recorded": 104.97,
+        "value": 104.97,
+        "verdict": "use"
+      },
+      {
+        "action": "result stands",
+        "in_spec": true,
+        "lot": "SIM-12",
+        "margin": 0.0,
+        "probe": 281,
+        "recorded": 95.073,
+        "value": 95.073,
+        "verdict": "use"
+      }
+    ],
+    "note": "SIMULATED lots, not production data",
+    "seed": 20261225,
+    "spec_assumed": [
+      95.0,
+      105.0
+    ]
+  },
+  "simulation": {
+    "cases": [
+      {
+        "bias_in_D": 0.0,
+        "case": "good probe",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.0062,
+          "stop": 0.008,
+          "use": 0.9858
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.0027,
+          "stop": 0.0,
+          "use": 0.9973
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 2.0,
+        "case": "constant bias",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.168,
+          "stop": 0.006,
+          "use": 0.826
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.1085,
+          "stop": 0.0,
+          "use": 0.8915
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 3.0,
+        "case": "constant bias",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.4445,
+          "stop": 0.0055,
+          "use": 0.55
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.34,
+          "stop": 0.0,
+          "use": 0.66
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 4.0,
+        "case": "constant bias",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.711,
+          "stop": 0.006,
+          "use": 0.283
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.6325,
+          "stop": 0.0,
+          "use": 0.3675
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "bias moves between runs",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.0025,
+          "stop": 0.1925,
+          "use": 0.805
+        },
+        "shift_in_D": 4.0,
+        "sign_rule": {
+          "correct": 0.0,
+          "stop": 0.0,
+          "use": 1.0
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "bias moves between runs",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.0,
+          "stop": 0.4535,
+          "use": 0.5465
+        },
+        "shift_in_D": 6.0,
+        "sign_rule": {
+          "correct": 0.0,
+          "stop": 0.0,
+          "use": 1.0
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "reading variance grows",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.004,
+          "stop": 0.513,
+          "use": 0.483
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.0015,
+          "stop": 0.0,
+          "use": 0.9985
+        },
+        "variance_factor": 2.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "reading variance grows",
+        "errors": "independent per wafer",
+        "rule": {
+          "correct": 0.0,
+          "stop": 0.996,
+          "use": 0.004
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.002,
+          "stop": 0.0,
+          "use": 0.998
+        },
+        "variance_factor": 3.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "good probe",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.2244,
+          "stop": 0.3501,
+          "use": 0.4255
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.1821,
+          "stop": 0.0,
+          "use": 0.8179
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 2.0,
+        "case": "constant bias",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.403,
+          "stop": 0.354,
+          "use": 0.243
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.409,
+          "stop": 0.0,
+          "use": 0.591
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 3.0,
+        "case": "constant bias",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.54,
+          "stop": 0.342,
+          "use": 0.118
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.63,
+          "stop": 0.0,
+          "use": 0.37
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 4.0,
+        "case": "constant bias",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.626,
+          "stop": 0.3405,
+          "use": 0.0335
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.805,
+          "stop": 0.0,
+          "use": 0.195
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "bias moves between runs",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.124,
+          "stop": 0.6335,
+          "use": 0.2425
+        },
+        "shift_in_D": 4.0,
+        "sign_rule": {
+          "correct": 0.1095,
+          "stop": 0.0,
+          "use": 0.8905
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "bias moves between runs",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.0565,
+          "stop": 0.817,
+          "use": 0.1265
+        },
+        "shift_in_D": 6.0,
+        "sign_rule": {
+          "correct": 0.0485,
+          "stop": 0.0,
+          "use": 0.9515
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "reading variance grows",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.0915,
+          "stop": 0.6775,
+          "use": 0.231
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.151,
+          "stop": 0.0,
+          "use": 0.849
+        },
+        "variance_factor": 2.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "reading variance grows",
+        "errors": "shared by all wafers",
+        "rule": {
+          "correct": 0.0015,
+          "stop": 0.996,
+          "use": 0.0025
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.1335,
+          "stop": 0.0,
+          "use": 0.8665
+        },
+        "variance_factor": 3.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "good probe",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.1194,
+          "stop": 0.1351,
+          "use": 0.7455
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.078,
+          "stop": 0.0,
+          "use": 0.922
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 2.0,
+        "case": "constant bias",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.624,
+          "stop": 0.1295,
+          "use": 0.2465
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.5395,
+          "stop": 0.0,
+          "use": 0.4605
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 3.0,
+        "case": "constant bias",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.813,
+          "stop": 0.141,
+          "use": 0.046
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.8445,
+          "stop": 0.0,
+          "use": 0.1555
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 4.0,
+        "case": "constant bias",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.868,
+          "stop": 0.1285,
+          "use": 0.0035
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.962,
+          "stop": 0.0,
+          "use": 0.038
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "bias moves between runs",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.0305,
+          "stop": 0.706,
+          "use": 0.2635
+        },
+        "shift_in_D": 4.0,
+        "sign_rule": {
+          "correct": 0.015,
+          "stop": 0.0,
+          "use": 0.985
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "bias moves between runs",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.0045,
+          "stop": 0.932,
+          "use": 0.0635
+        },
+        "shift_in_D": 6.0,
+        "sign_rule": {
+          "correct": 0.0015,
+          "stop": 0.0,
+          "use": 0.9985
+        },
+        "variance_factor": 1.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "reading variance grows",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.054,
+          "stop": 0.547,
+          "use": 0.399
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.0665,
+          "stop": 0.0,
+          "use": 0.9335
+        },
+        "variance_factor": 2.0
+      },
+      {
+        "bias_in_D": 0.0,
+        "case": "reading variance grows",
+        "errors": "shared by all wafers, common run shift removed",
+        "rule": {
+          "correct": 0.0005,
+          "stop": 0.9975,
+          "use": 0.002
+        },
+        "shift_in_D": 0.0,
+        "sign_rule": {
+          "correct": 0.0385,
+          "stop": 0.0,
+          "use": 0.9615
+        },
+        "variance_factor": 3.0
+      }
+    ],
+    "n": 2000,
+    "probe_only_run_var": 0.0003968918028,
+    "seed": 20261224
+  },
+  "wafer_average_change_run2_minus_run1": [
+    0.04498333333,
+    0.06010333333,
+    0.05453,
+    0.04696333333,
+    0.03756333333
+  ]
+}

@@ -50,6 +50,7 @@ def main() -> int:
         cli.cmd_r2r(results=tmp)
         cli.cmd_fmea(results=tmp)
         cli.cmd_arl(results=tmp)
+        cli.cmd_gauge(results=tmp)
         report.main(results=tmp, readme=tmp / "no_readme.md", docs=())
         rows = []
         for p in sorted(committed.rglob("*")):

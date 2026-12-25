@@ -2,7 +2,7 @@
 
     python -m fabpc.cli all        # everything (SECOM parts need SECOM_DIR)
     python -m fabpc.cli secom      # data profile, SPC, FDC, excursion (+ figures)
-    python -m fabpc.cli arl | doe | r2r | fmea
+    python -m fabpc.cli arl | doe | r2r | fmea | gauge
     python -m fabpc.cli report     # results/summary.md + README blocks from results/*.json
     python -m fabpc.cli report --check   # exit 1 if README blocks are stale
 """
@@ -90,6 +90,17 @@ def cmd_arl(results: Path = RESULTS, figures: bool = False) -> int:
     return 0
 
 
+def cmd_gauge(results: Path = RESULTS, figures: bool = True) -> int:
+    from . import gauge
+    r = gauge.run()
+    write_json(results / "gauge_results.json", r)
+    if figures:
+        fig = results / "figures"
+        plots.gauge_components(r["probes"], fig / "gauge_components.png")
+        plots.gauge_probe_bias(r["probes"], r["rule"]["line_D"], fig / "gauge_probe_bias.png")
+    return 0
+
+
 def cmd_fmea(results: Path = RESULTS) -> int:
     rows = fmea.table()
     write_json(results / "fmea.json", {"rows": rows, "rpn_definition": "S x O x D, each 1-10"})
@@ -99,7 +110,7 @@ def cmd_fmea(results: Path = RESULTS) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fabpc")
-    ap.add_argument("command", choices=["all", "secom", "arl", "doe", "r2r", "fmea", "report"])
+    ap.add_argument("command", choices=["all", "secom", "arl", "doe", "r2r", "fmea", "gauge", "report"])
     ap.add_argument("--no-figures", action="store_true")
     ap.add_argument("--check", action="store_true", help="report: fail if README blocks are stale")
     a = ap.parse_args(argv)
@@ -113,6 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         rc = max(rc, cmd_r2r(figures=figs))
     if a.command in ("all", "fmea"):
         rc = max(rc, cmd_fmea())
+    if a.command in ("all", "gauge"):
+        rc = max(rc, cmd_gauge(figures=figs))
     if a.command in ("all", "arl"):
         rc = max(rc, cmd_arl())
     if a.command in ("all", "report"):

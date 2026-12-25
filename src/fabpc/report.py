@@ -289,6 +289,98 @@ def block_fmea(r: dict) -> str:
     return out
 
 
+def _sgn(x: float, nd: int = 3) -> str:
+    s = f"{x:+.{nd}f}"
+    return s if float(s) else s[1:]
+
+
+def _sim_case(g: dict, errors: str, case: str, **kw) -> dict:
+    return next(c for c in g["simulation"]["cases"] if c["errors"] == errors and c["case"] == case
+                and all(c[k] == v for k, v in kw.items()))
+
+
+SIM_MODELS = ("independent per wafer", "shared by all wafers, common run shift removed", "shared by all wafers")
+
+
+def block_gauge(g: dict) -> str:
+    d, ru, ps = g["data"], g["rule"], g["probes"]
+    out = (f"Data: {d['n_rows']} published rows, each the average and SD of 6 readings (the readings themselves are not "
+           f"published). Unit: {d['unit']}. In {d['cells_with_repeated_date']} of {d['n_cells']} wafer-probe-run cells two or more of the "
+           f"six \"days\" carry the same date, and {d['cells_with_two_operators']} cells contain both operators.\n\n")
+    out += "Check against the handbook, probe 2362:\n\n| Quantity | Handbook page | Published | Here | Match |\n|---|---|---|---|---|\n"
+    for c in g["handbook_check"]:
+        out += f"| {c['quantity']} | {c['page']} | {f(c['published'], 4)} | {f(c['here'], 4)} | {'yes' if c['match'] else '**no**'} |\n"
+    out += ("\ns1 = SD of one reading; s2 = SD of the averages of 6 readings within a run; s3 = SD of the two run averages. Pooled = all wafers "
+            "together. Match: equal at four decimals, allowing one unit in the last digit.\n")
+    out += ("\nWhere the variance comes from (repeating the reading / day to day / run to run):\n\n"
+            "| Probe | SD of one reading: run 1, run 2 | Shares, one reading | Shares, average of 6 | SD of a recorded value |\n|---|---|---|---|---|\n")
+    for p in ps:
+        sh = [" / ".join(pct(p[k][c], 0) for c in ("repeat", "day", "run")) for k in ("share_one_reading", "share_average_of_6")]
+        out += (f"| {p['probe']} | {f(p['s1_by_run'][0], 4)}, {f(p['s1_by_run'][1], 4)} | {sh[0]} | {sh[1]} | "
+                f"{f(p['sd_recorded_value'], 4)} |\n")
+    neg = [str(p["probe"]) for p in ps if min(p["component_var_estimated"].values()) < 0]
+    out += f"\nThe day component of probe {' and '.join(neg)} was estimated below zero and is counted as zero.\n" if neg else ""
+    out += (f"\nProbe against the five-probe average, with {pct(ru['interval_level_per_probe'], 0)} intervals "
+            f"(all five hold together with at least {pct(1 - ru['alpha_family'], 0)}). Line D = {f(ru['line_D'], 4)}:\n\n"
+            "| Probe | Bias, both runs | Run 1 | Run 2 | Change | Reading variance, run 2 / run 1 | Verdict | Simple sign rule | Sign rule after run 1 only |\n"
+            "|---|---|---|---|---|---|---|---|---|\n")
+    for p in ps:
+        out += (f"| {p['probe']} | {_sgn(p['bias'])} [{_sgn(p['bias_ci'][0])}, {_sgn(p['bias_ci'][1])}] | {_sgn(p['bias_by_run'][0])} | "
+                f"{_sgn(p['bias_by_run'][1])} | {_sgn(p['change'])} [{_sgn(p['change_ci'][0])}, {_sgn(p['change_ci'][1])}] | "
+                f"{f(p['noise_variance_ratio'], 2)} | **{p['verdict']}** | {p['sign_rule']} | {p['sign_rule_run1_only']} |\n")
+    unsure = [str(p["probe"]) for p in ps if p["verdict"] == "use" and not p["bias_shown_small"]]
+    out += (f"\n\"Use\" for probe {', '.join(unsure)} means no bias was found, not that the bias was shown to be small: "
+            "the interval reaches past line D.\n") if unsure else ""
+    same = [x["fraction"] for x in g["sensitivity"]["line_fraction"] if x["verdicts"] == [p["verdict"] for p in ps]]
+    other = [x["fraction"] for x in g["sensitivity"]["line_fraction"] if x["verdicts"] != [p["verdict"] for p in ps]]
+    out += (f"\nThe verdicts stay the same for a line fraction of {f(min(same), 2)} to {f(max(same), 2)}"
+            + (f" and change at {', '.join(f(x, 2) for x in other)}" if other else "") + ".\n")
+    out += ("\nCorrection estimated on run 1, applied to run 2 (root mean square difference over 5 wafers):\n\n"
+            "| Probe | Run 2, uncorrected | Run 2, corrected with run 1 |\n|---|---|---|\n")
+    for c in g["carry_forward"]:
+        out += f"| {c['probe']} | {f(c['rms_uncorrected'], 4)} | {f(c['rms_after_run1_correction'], 4)} |\n"
+    out += (f"\nSimulated studies with a known answer ({g['simulation']['n']} per case, 1D = {f(ru['line_D'], 3)}). "
+            "Share of studies in which the rule (in brackets: the sign rule) does the right thing:\n\n"
+            "| True state of the probe | Right verdict | Errors independent per wafer | Shared by wafers, common shift removed | Shared by wafers |\n|---|---|---|---|---|\n")
+    for name, right, kw in (("good", "use", dict(case="good probe")),
+                            ("constant bias 2D", "correct", dict(case="constant bias", bias_in_D=2.0)),
+                            ("constant bias 4D", "correct", dict(case="constant bias", bias_in_D=4.0)),
+                            ("bias moves by 6D", "stop", dict(case="bias moves between runs", shift_in_D=6.0)),
+                            ("reading variance x 3", "stop", dict(case="reading variance grows", variance_factor=3.0))):
+        cells = [_sim_case(g, m, **kw) for m in SIM_MODELS]
+        out += f"| {name} | {right} | " + " | ".join(f"{pct(c['rule'][right])} ({pct(c['sign_rule'][right])})" for c in cells) + " |\n"
+    return out
+
+
+def block_gauge_form(g: dict) -> str:
+    ps = {p["probe"]: p for p in g["probes"]}
+    out = "| Probe | What the check found | Verdict |\n|---|---|---|\n"
+    for p in g["probes"]:
+        if p["verdict"] == "stop":
+            limit = (g["rule"]["noise_variance_ratio_line"] ** 0.5) * p["s1_by_run"][0]
+            out += (f"| {p['probe']} | standard deviation (SD) of one reading rose from {f(p['s1_by_run'][0])} to {f(p['s1_by_run'][1])} (limit {f(limit)}); "
+                    f"bias went from {_sgn(p['bias_by_run'][0])} to {_sgn(p['bias_by_run'][1])} | stop: a fixed correction cannot repair it |\n")
+        elif p["verdict"] == "correct":
+            out += (f"| {p['probe']} | bias {_sgn(p['bias'])} [{_sgn(p['bias_ci'][0])}, {_sgn(p['bias_ci'][1])}], low in both runs | "
+                    f"correct: add {f(-p['bias'])} to every value |\n")
+    lo, hi = g["simulated_lots"]["spec_assumed"]
+    lots = g["simulated_lots"]["lots"]
+    hit = [x for x in lots if x["verdict"] != "use"]
+    n_out = sum(not x["in_spec"] for x in lots if x["verdict"] == "use")
+    out += (f"\n**Affected lots (SIMULATED LOTS, assumed specification {f(lo, 1)} to {f(hi, 1)} ohm.cm).** {len(lots)} simulated lots were "
+            f"measured between the two checks; {len(hit)} used a probe that failed and are listed. The results of the other {len(lots) - len(hit)} stand as recorded"
+            f"{f', including {n_out} outside the specification, which goes the normal non-conforming route' if n_out else ''}.\n\n"
+            "| Lot | Probe | Recorded | Corrected | Re-measure if within | Action |\n|---|---|---|---|---|---|\n")
+    for x in hit:
+        out += (f"| {x['lot']} | {x['probe']} | {f(x['recorded'])} | {f(x['value']) if x['value'] is not None else 'none'} | "
+                f"{f(x['margin'])} of a limit | **{x['action']}** |\n")
+    p = next(v for v in ps.values() if v["verdict"] == "correct")
+    out += (f"\nRe-measure distance: 2 x SD of a recorded value; for a stopped probe plus the largest bias seen. "
+            f"For probe {p['probe']} the SD includes the uncertainty of the correction ({f(p['sd_correction'], 4)}). "
+            f"Line D (smallest bias worth acting on) = {f(g['rule']['line_D'])}.\n")
+    return out
+
+
 def block_headline(results: Path) -> str | None:
     """First-screen findings for the README. Every number, and the verdicts that depend on
     them ("at chance", "survives", "beats"), are derived here from results/*.json. The
@@ -298,7 +390,8 @@ def block_headline(results: Path) -> str | None:
     exc = _load("excursion.json", results)
     r2r = _load("r2r_results.json", results)
     arl = _load("cusum_arl.json", results)
-    if None in (fdc, rol, exc, r2r, arl):
+    gau = _load("gauge_results.json", results)
+    if None in (fdc, rol, exc, r2r, arl, gau):
         return None
     alpha = 0.05
     n_m = len(fdc["methods"])
@@ -325,7 +418,13 @@ def block_headline(results: Path) -> str | None:
     off = [row for row in arl["rows"] if row not in within]
     off_s = "; ".join(f"h = {f(r['h'], 0)} at a {f(r['shift_sigma'], 1)}-sigma shift: "
                       f"{f(r['one_sided']['arl'], 1)} vs NIST {f(r['nist_one_sided'], 1)}" for r in off)
+    by = {v: [p for p in gau["probes"] if p["verdict"] == v] for v in ("use", "correct", "stop")}
+    fix, halt = by["correct"][0], by["stop"][0]
     return (
+        f"- **Gauge study (NIST wafers and probes):** of {len(gau['probes'])} probes, {len(by['use'])} can be used, "
+        f"{len(by['correct'])} needs a correction (probe {fix['probe']}, bias {_sgn(fix['bias'])} ohm.cm) and {len(by['stop'])} should be stopped "
+        f"(probe {halt['probe']}, reading variance {f(halt['noise_variance_ratio'], 1)} times as large a month later). "
+        f"Repeating the reading makes up {pct(fix['share_one_reading']['repeat'], 0)} of the variance of one reading on probe {fix['probe']}.\n"
         f"- **{pca_verdict}** All {len(pca)} PCA T²/SPE scores rank the "
         f"{fdc['test']['fails']} test-period fails {pca_rank} (smallest permutation p = {_p(min_p)}).\n"
         f"- **{gb_verdict}** HistGB fold-mean ROC-AUC "
@@ -356,10 +455,13 @@ BLOCKS = {
     "excursion": ("excursion.json", block_excursion),
     "doe": ("doe_results.json", block_doe),
     "r2r": ("r2r_results.json", block_r2r),
+    "gauge": ("gauge_results.json", block_gauge),
+    "gauge_form": ("gauge_results.json", block_gauge_form),
     "fmea": ("fmea.json", block_fmea),
     "fmea_full": ("fmea.json", lambda r: fmea_markdown(r["rows"])),
 }
-DOCS_WITH_BLOCKS = (Path("docs") / "fmea.md",)
+DOCS_WITH_BLOCKS = (Path("docs") / "fmea.md", Path("docs") / "gauge_oot_form.md")
+DOC_ONLY_BLOCKS = ("fmea_full", "gauge_form")  # live in docs/, not in the README or summary.md
 
 
 def build(results: Path = RESULTS) -> dict[str, str]:
@@ -384,7 +486,7 @@ def main(check: bool = False, results: Path = RESULTS, readme: Path = README,
     blocks = build(results)
     headline = block_headline(results)
     summary = "# Results summary (generated by `python -m fabpc.cli report`)\n\n" + "\n".join(
-        f"## {k}\n\n{v}" for k, v in blocks.items() if k != "fmea_full")
+        f"## {k}\n\n{v}" for k, v in blocks.items() if k not in DOC_ONLY_BLOCKS)
     if headline is not None:
         blocks["headline"] = headline  # README only, not in results/summary.md
     targets = [readme] + list(DOCS_WITH_BLOCKS if docs is None else docs)

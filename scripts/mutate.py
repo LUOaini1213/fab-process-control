@@ -30,7 +30,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "mutation_work"
-COPY = ("src", "tests", "scripts", "results", "docs", "README.md", "pyproject.toml")
+COPY = ("src", "tests", "scripts", "results", "docs", "README.md", "pyproject.toml",
+        "data/nist_resistivity.csv")
 
 # (id, file, old, new, description)
 MUTANTS: list[tuple[str, str, str, str, str]] = [
@@ -124,6 +125,30 @@ MUTANTS: list[tuple[str, str, str, str, str]] = [
     ("M74", "src/fabpc/r2r_study.py", "sel = range(SEED_SELECT, SEED_SELECT + n_select)", "sel = range(SEED0, SEED0 + n_select)", "tuning selects on the evaluation seeds"),
     ("M75", "src/fabpc/r2r_study.py", 'b = min(rows, key=lambda r: r["rmse_selection"])', 'b = max(rows, key=lambda r: r["rmse_selection"])', "tuning picks the worst setting"),
     ("M76", "src/fabpc/doe_study.py", "kept[s] = p < SCREEN_ALPHA", "kept[s] = p < 0.05", "screening power uses the wrong level"),
+    # --- gauge study
+    ("M78", "src/fabpc/gauge.py", '"v1": float(np.mean(sd ** 2))', '"v1": float(np.mean(sd)) ** 2', "SDs averaged instead of pooled"),
+    ("M79", "src/fabpc/gauge.py", '"v2": float(np.mean(mean.var(axis=2, ddof=1)))', '"v2": float(np.mean(mean.var(axis=2, ddof=0)))', "level-2 SD with K instead of K - 1"),
+    ("M80", "src/fabpc/gauge.py", '"day": lv["v2"] - lv["v1"] / J, "run"', '"day": lv["v2"], "run"', "repeatability not removed from the day component"),
+    ("M81", "src/fabpc/gauge.py", '"run": lv["v3"] - lv["v2"] / k}', '"run": lv["v3"] - lv["v2"] / J / k}', "wrong divisor in the run component"),
+    ("M82", "src/fabpc/gauge.py", "used = {name: max(0.0, v) for", "used = {name: abs(v) for", "negative component counted as positive"),
+    ("M83", "src/fabpc/gauge.py", '"repeat": used["repeat"] / n_readings}', '"repeat": used["repeat"] / n_readings ** 0.5}', "averaging divides the variance by sqrt(n)"),
+    ("M84", "src/fabpc/gauge.py", '"occasion": float(J * np.sum(', '"occasion": float(np.sum(', "sum of squares for occasions not weighted"),
+    ("M85", "src/fabpc/gauge.py", "return m - m.mean(axis=-3, keepdims=True)", "return m - m.mean(axis=-2, keepdims=True)", "difference from the probe's own average"),
+    ("M86", "src/fabpc/gauge.py", "t_dist.ppf(1.0 - alpha / 2.0, n - 1)", "t_dist.ppf(1.0 - alpha, n - 1)", "one-sided t in a two-sided interval"),
+    ("M87", "src/fabpc/gauge.py", "alpha = ALPHA_FAMILY / n_probe", "alpha = ALPHA_FAMILY", "no allowance for five probes"),
+    ("M88", "src/fabpc/gauge.py", "(np.abs(change) > 2.0 * line)", "(np.abs(change) > 1.0 * line)", "stop line for a moved bias halved"),
+    ("M89", "src/fabpc/gauge.py", "stop = moved | noisier", "stop = moved", "noisier probe is not stopped"),
+    ("M90", "src/fabpc/gauge.py", 'np.where(stop, "stop", np.where(biased, "correct", "use"))', 'np.where(biased, "correct", np.where(stop, "stop", "use"))', "correct takes precedence over stop"),
+    ("M91", "src/fabpc/gauge.py", "ratio = v_run[..., 1] / v_run[..., 0]", "ratio = v_run[..., 0] / v_run[..., 1]", "variance ratio upside down"),
+    ("M92", "src/fabpc/gauge.py", "(np.abs(bias) > line) & same_sign", "same_sign", "tiny bias gets corrected"),
+    ("M93", "src/fabpc/gauge.py", "return LINE_FRACTION * np.sqrt(v1 / J + day + run)", "return LINE_FRACTION * np.sqrt(v1 + day + run)", "line D from a single reading"),
+    ("M94", "src/fabpc/gauge.py", "before, after = d[i, :, 1], d[i, :, 1] - c", "before, after = d[i, :, 1], d[i, :, 1] + c", "correction applied with the wrong sign"),
+    ("M95", "src/fabpc/gauge.py", "value, margin = recorded - bias, 2.0 * u", "value, margin = recorded + bias, 2.0 * u", "lot corrected in the wrong direction"),
+    ("M96", "src/fabpc/gauge.py", "margin = worst + 2.0 * u", "margin = 2.0 * u", "bias of a stopped probe left out of the distance"),
+    ("M97", "src/fabpc/gauge.py", "if hashlib.sha256(raw).hexdigest() != SHA256:", "if False:", "changed data file accepted"),
+    ("M98", "src/fabpc/report.py", "add {f(-p['bias'])} to every value", "add {f(p['bias'])} to every value", "form tells the user to add the bias"),
+    ("M99", "src/fabpc/gauge.py", "(np.abs(bias) > line) & same_sign", "(np.abs(bias) > line)", "sign change between runs still corrected"),
+    ("M100", "src/fabpc/gauge.py", "day = np.maximum(0.0, v2 - v1 / J)", "day = v2", "repeatability counted twice in line D"),
 ]
 
 
@@ -177,6 +202,7 @@ def fresh_copy(work: Path) -> None:
         if src.is_dir():
             shutil.copytree(src, work / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         else:
+            (work / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, work / name)
 
 
@@ -188,18 +214,26 @@ def test_order(work: Path) -> list[str]:
     return [t for t in first if t not in last] + last
 
 
-def run_tests(work: Path, timeout: int) -> tuple[int, str, float]:
+def run_tests(work: Path, timeout: int, mutated: str = "") -> tuple[int, str, float]:
+    """Run the suite with -x. The mutated module's own test file, if there is one, runs first in a
+    separate pytest call; the rest is started only when that file does not catch the bug."""
     env = dict(os.environ)
     env["PYTHONPATH"] = str(work / "src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    order = test_order(work)
+    own = f"tests/test_{Path(mutated).stem}.py"
+    steps = [[own], [t for t in order if t != own]] if own in order else [order]
     t0 = time.time()
-    try:
-        p = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *test_order(work)],
-                           cwd=work, env=env, capture_output=True, text=True, timeout=timeout)
-        out = p.stdout + p.stderr
-        rc = p.returncode
-    except subprocess.TimeoutExpired:
-        out, rc = "TIMEOUT", -1
+    rc, out = 0, ""
+    for tests in steps:
+        try:
+            p = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests],
+                               cwd=work, env=env, capture_output=True, text=True, timeout=timeout)
+            rc, out = p.returncode, p.stdout + p.stderr
+        except subprocess.TimeoutExpired:
+            rc, out = -1, "TIMEOUT"
+        if rc != 0:
+            break
     return rc, out, time.time() - t0
 
 
@@ -218,6 +252,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--out", type=Path, help="also write the results of this run to a JSON file")
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--jobs", type=int, default=1, help="mutants run in parallel, each in its own copy")
     a = ap.parse_args()
@@ -254,7 +289,7 @@ def main() -> int:
             target = work / f
             original = target.read_text(encoding="utf-8")
             target.write_text(original.replace(old, new, 1), encoding="utf-8", newline="\n")
-            rc, out, dt = run_tests(work, a.timeout)
+            rc, out, dt = run_tests(work, a.timeout, f)
             target.write_text(original, encoding="utf-8", newline="\n")
             by = first_failure(out) if rc != 0 else ""
             # killed only when pytest itself reports a failing test; anything else (timeout,
@@ -274,6 +309,10 @@ def main() -> int:
     results.sort(key=lambda r: _mutant_key(r["id"]))
     WORK.joinpath("mutation_results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     killed = sum(r["killed"] for r in results)
+    if a.out:
+        keep = [{k: v for k, v in r.items() if k != "seconds"} for r in results]
+        a.out.write_text(json.dumps({"suite": secom_mode, "killed": killed, "mutants": len(results), "results": keep},
+                                    indent=2) + "\n", encoding="utf-8", newline="\n")
     lines = [
         "# Mutation testing report",
         "",

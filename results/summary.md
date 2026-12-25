@@ -174,6 +174,73 @@ Paired difference (tuned d-EWMA minus tuned EWMA) on the evaluation replications
 
 Stability check: theory (stable iff 0 < lambda*beta/b < 2) and noise-free simulation agree at 26 of 26 grid points.
 
+## gauge
+
+Data: 300 published rows, each the average and SD of 6 readings (the readings themselves are not published). Unit: ohm.cm. In 32 of 50 wafer-probe-run cells two or more of the six "days" carry the same date, and 39 cells contain both operators.
+
+Check against the handbook, probe 2362:
+
+| Quantity | Handbook page | Published | Here | Match |
+|---|---|---|---|---|
+| s1, run 1 | 2.6.1.2 | 0.0658 | 0.0675 | **no** |
+| s1, run 2 | 2.6.1.2 | 0.0758 | 0.0779 | **no** |
+| s1, pooled | 2.6.1.2 | 0.0710 | 0.0729 | **no** |
+| s1, pooled | 2.6.3.2 | 0.0729 | 0.0729 | yes |
+| s2, pooled | 2.6.1.2 | 0.0362 | 0.0362 | yes |
+| s3, pooled | 2.6.1.2 | 0.0197 | 0.0196 | yes |
+| bias, run 1 | 2.6.3.2 | -0.0272 | -0.0272 | yes |
+| bias, run 2 | 2.6.3.2 | -0.0513 | -0.0513 | yes |
+| bias, both runs | 2.6.3.2 | -0.0393 | -0.0393 | yes |
+| SD of a corrected value | 2.6.3.2 | 0.0388 | 0.0388 | yes |
+
+s1 = SD of one reading; s2 = SD of the averages of 6 readings within a run; s3 = SD of the two run averages. Pooled = all wafers together. Match: equal at four decimals, allowing one unit in the last digit.
+
+Where the variance comes from (repeating the reading / day to day / run to run):
+
+| Probe | SD of one reading: run 1, run 2 | Shares, one reading | Shares, average of 6 | SD of a recorded value |
+|---|---|---|---|---|
+| 1 | 0.0952, 0.0889 | 87% / 8% / 4% | 53% / 31% / 16% | 0.0516 |
+| 281 | 0.1032, 0.1178 | 94% / 0% / 6% | 74% / 0% / 26% | 0.0526 |
+| 283 | 0.0905, 0.0939 | 82% / 6% / 12% | 43% / 20% / 37% | 0.0573 |
+| 2062 | 0.1050, 0.1876 | 83% / 0% / 17% | 44% / 0% / 56% | 0.0932 |
+| 2362 | 0.0675, 0.0779 | 90% / 7% / 3% | 60% / 29% / 11% | 0.0384 |
+
+The day component of probe 281 and 2062 was estimated below zero and is counted as zero.
+
+Probe against the five-probe average, with 99% intervals (all five hold together with at least 95%). Line D = 0.0201:
+
+| Probe | Bias, both runs | Run 1 | Run 2 | Change | Reading variance, run 2 / run 1 | Verdict | Simple sign rule | Sign rule after run 1 only |
+|---|---|---|---|---|---|---|---|---|
+| 1 | +0.015 [-0.017, +0.047] | +0.021 | +0.008 | -0.013 [-0.051, +0.025] | 0.87 | **use** | use | use |
+| 281 | +0.016 [-0.012, +0.044] | +0.019 | +0.012 | -0.007 [-0.052, +0.039] | 1.30 | **use** | use | use |
+| 283 | +0.002 [-0.017, +0.022] | +0.005 | 0.000 | -0.005 [-0.079, +0.068] | 1.08 | **use** | use | use |
+| 2062 | +0.006 [-0.009, +0.022] | -0.018 | +0.031 | +0.050 [-0.016, +0.115] | 3.19 | **stop** | use | correct |
+| 2362 | -0.039 [-0.048, -0.030] | -0.027 | -0.051 | -0.024 [-0.064, +0.016] | 1.33 | **correct** | correct | correct |
+
+"Use" for probe 1, 281, 283 means no bias was found, not that the bias was shown to be small: the interval reaches past line D.
+
+The verdicts stay the same for a line fraction of 0.10 to 0.60 and change at 0.75.
+
+Correction estimated on run 1, applied to run 2 (root mean square difference over 5 wafers):
+
+| Probe | Run 2, uncorrected | Run 2, corrected with run 1 |
+|---|---|---|
+| 1 | 0.0167 | 0.0198 |
+| 281 | 0.0173 | 0.0139 |
+| 283 | 0.0199 | 0.0206 |
+| 2062 | 0.0368 | 0.0532 |
+| 2362 | 0.0520 | 0.0255 |
+
+Simulated studies with a known answer (2000 per case, 1D = 0.020). Share of studies in which the rule (in brackets: the sign rule) does the right thing:
+
+| True state of the probe | Right verdict | Errors independent per wafer | Shared by wafers, common shift removed | Shared by wafers |
+|---|---|---|---|---|
+| good | use | 98.6% (99.7%) | 74.6% (92.2%) | 42.5% (81.8%) |
+| constant bias 2D | correct | 16.8% (10.8%) | 62.4% (53.9%) | 40.3% (40.9%) |
+| constant bias 4D | correct | 71.1% (63.2%) | 86.8% (96.2%) | 62.6% (80.5%) |
+| bias moves by 6D | stop | 45.4% (0.0%) | 93.2% (0.0%) | 81.7% (0.0%) |
+| reading variance x 3 | stop | 99.6% (0.0%) | 99.8% (0.0%) | 99.6% (0.0%) |
+
 ## fmea
 
 | Failure mode | S x O x D = RPN | After action |
